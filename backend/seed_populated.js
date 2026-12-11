@@ -10,3 +10,13 @@ async function seedPopulated() {
   
   const { data: users } = await adminSupabase.auth.admin.listUsers();
   const existing = users.users.find(u => u.email === email);
+  
+  if (existing) {
+    const job = await prisma.job.create({ data: { title: 'React Developer (Verified)', company: 'Verify Corp', location: 'Remote', technologies: ['React', 'Node'], description: 'x', url: 'https://example.com', source: 'x', raw_hash: `hash_ver_${Date.now()}` }});
+    await prisma.userJobStatus.create({ data: { user_id: existing.id, job_id: job.id, status: 'new', stage: 'found', match_score: 95, notified: false }});
+    console.log('Job inserted successfully for', email);
+  } else {
+    console.log('User not found!');
+  }
+}
+seedPopulated();
