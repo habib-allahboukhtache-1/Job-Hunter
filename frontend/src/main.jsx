@@ -10,3 +10,13 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false, // Don't refetch on tab switch by default
       retry: 1,
     },
+  },
+});
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
+  </StrictMode>,
+)
