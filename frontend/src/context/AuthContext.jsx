@@ -30,3 +30,34 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     session,
+    user,
+    loading,
+    signOut: async () => {
+      try {
+        await supabase.auth.signOut();
+      } catch (err) {
+        console.error('Error signing out', err);
+      } finally {
+        Object.keys(localStorage).forEach(key => {
+          if (key.startsWith('sb-')) localStorage.removeItem(key);
+        });
+        setSession(null);
+        setUser(null);
+      }
+    },
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {!loading && children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
