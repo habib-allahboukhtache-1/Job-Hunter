@@ -262,3 +262,132 @@ export default function FiltersSettings() {
             <div className="pt-2 space-y-2.5">
               <div className="flex justify-between items-center">
                 <span className="text-theme-primary font-medium text-base md:text-lg">
+                  Maximum Days Since Posted
+                </span>
+                <div className="flex items-center glass-pill rounded-xl px-3 py-1.5">
+                  <input
+                    type="number"
+                    min="1"
+                    max="90"
+                    value={maxDays}
+                    onChange={(e) => {
+                      setMaxDays(e.target.value);
+                      markDirty();
+                    }}
+                    aria-label="Maximum days since posted"
+                    className="w-12 text-center bg-transparent font-bold text-theme-primary outline-none tabular-nums"
+                  />
+                  <span className="text-theme-secondary text-sm font-medium pl-1">days</span>
+                </div>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="90"
+                value={parseInt(maxDays, 10) || 30}
+                onChange={(e) => {
+                  setMaxDays(e.target.value);
+                  markDirty();
+                }}
+                aria-label="Maximum days slider"
+                className="w-full accent-brand-green cursor-pointer"
+              />
+            </div>
+          </div>
+
+          {/* Right Column: Sources */}
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand-orange/14 flex items-center justify-center">
+                <Compass className="w-5 h-5 text-brand-orange" />
+              </div>
+              <h2 className="text-xl font-bold font-heading uppercase tracking-wide text-theme-primary">
+                Sources
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {sources.map((source) => (
+                <div
+                  key={source.id}
+                  className={`glass rounded-2xl flex items-center justify-between px-4 py-3.5 transition-all ${
+                    !source.active ? 'opacity-55 grayscale' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <GripVertical className="w-4 h-4 text-theme-secondary/50 shrink-0" />
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        source.active
+                          ? 'bg-emerald-500 animate-pulse'
+                          : 'bg-gray-400'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-theme-primary truncate">{source.name}</p>
+                      <p className="text-[11px] text-theme-secondary">
+                        {source.active ? 'Active • 6h cycle' : 'Paused'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span
+                      className={`text-[10px] uppercase font-bold tracking-wider text-white px-2.5 py-1 rounded-full ${source.typeColor}`}
+                    >
+                      {source.type}
+                    </span>
+                    <Toggle checked={source.active} onChange={() => handleSourceToggle(source.id)} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </GlassCard>
+
+      {/* Sticky Glass Save Bar (only shown when unsaved changes exist) */}
+      <AnimatePresence>
+        {isDirty && (
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 24 }}
+            transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg"
+          >
+            <div className="glass-strong rounded-full px-5 py-3 flex items-center justify-between gap-3 shadow-2xl border border-brand-gold/40">
+              <span className="text-xs sm:text-sm font-bold text-theme-primary flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-brand-orange" />
+                Unsaved changes
+              </span>
+              <div className="flex items-center gap-2">
+                <GlassButton
+                  variant="ghost"
+                  onClick={handleReset}
+                  className="px-3.5 py-2 text-xs rounded-full"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </GlassButton>
+                <GlassButton
+                  variant="accent"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="px-5 py-2 text-xs sm:text-sm rounded-full"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                    </>
+                  ) : (
+                    'Save Changes'
+                  )}
+                </GlassButton>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </AppShell>
+  );
+}
