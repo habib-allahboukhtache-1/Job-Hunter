@@ -8,3 +8,12 @@ async function main() {
   await runCollectors();
   
   console.log('\n--- 2. RUNNING NORMALIZER ---');
+  await runNormalizer();
+
+  console.log('\n--- 3. RUNNING DEDUPLICATION ---');
+  await runDedup();
+
+  console.log('\n--- PIPELINE VERIFICATION COMPLETE ---');
+}
+
+main().catch(console.error).finally(() => process.exit(0));
