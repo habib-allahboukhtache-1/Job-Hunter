@@ -112,3 +112,57 @@ export default function AppShell({ children, title, maxWidth = 'max-w-6xl', onSc
             <button
               type="button"
               onClick={() => navigate('/settings')}
+              aria-label="Account settings"
+              className="w-10 h-10 rounded-full glass-pill flex items-center justify-center hover:scale-105 transition-transform cursor-pointer shrink-0"
+            >
+              <UserCircle className="w-5 h-5 text-brand-orange" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className={`flex-grow px-4 sm:px-6 lg:px-8 pt-6 md:pt-8 mx-auto w-full ${maxWidth}`}>
+        {title && (
+          <div className="mb-6 md:mb-8">
+            <h1 className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl text-theme-primary tracking-tight">
+              {title}
+            </h1>
+          </div>
+        )}
+        {children}
+      </main>
+
+      {/* Mobile Bottom Glass Tab Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 glass-nav rounded-full px-2 py-1.5 flex items-center justify-around shadow-xl"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = location.pathname === item.to;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-label={item.label}
+              className={`relative flex flex-col items-center justify-center min-w-[48px] min-h-[44px] px-2.5 py-1 rounded-full transition-colors ${
+                active ? 'text-white' : 'text-theme-secondary'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="mobile-nav-pill"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-full bg-gradient-to-br from-brand-green to-[#0D2E23] -z-10"
+                />
+              )}
+              <Icon className="w-4 h-4" />
+              <span className="text-[10px] font-bold mt-0.5">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
