@@ -15,3 +15,18 @@ export default function Reveal({
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT_CONFIG}
+      custom={delay}
+      variants={variants}
+    >
+      {children}
+    </motion.div>
+  );
+}
