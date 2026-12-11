@@ -790,3 +790,201 @@ export default function Landing() {
                     Every 6h Digest
                   </span>
                 </div>
+                <div>
+                  <h3 className="text-xl font-bold text-theme-primary mb-1.5">Daily Digests</h3>
+                  <p className="text-sm text-theme-secondary">
+                    Top un-notified matches bundled into a clean email brief so you never miss early openings.
+                  </p>
+                </div>
+              </GlassCard>
+            </Reveal>
+
+            <Reveal delay={0.1} className="md:col-span-2">
+              <GlassCard hoverLift className="p-6 h-full">
+                <div className="w-10 h-10 rounded-xl bg-brand-gold/18 flex items-center justify-center mb-4">
+                  <SlidersHorizontal className="w-5 h-5 text-brand-gold" />
+                </div>
+                <h3 className="text-lg font-bold text-theme-primary mb-1.5">Instant Filters</h3>
+                <p className="text-sm text-theme-secondary">
+                  Remote-only, internships, recency, and tech tags applied cleanly.
+                </p>
+              </GlassCard>
+            </Reveal>
+
+            <Reveal delay={0.14} className="md:col-span-2">
+              <GlassCard hoverLift className="p-6 h-full">
+                <div className="w-10 h-10 rounded-xl bg-brand-green/12 flex items-center justify-center mb-4">
+                  <Layers className="w-5 h-5 text-brand-green dark:text-brand-gold" />
+                </div>
+                <h3 className="text-lg font-bold text-theme-primary mb-1.5">Multi-Source Scanning</h3>
+                <p className="text-sm text-theme-secondary">
+                  Fuzzy deduplication merges identical roles across boards automatically.
+                </p>
+              </GlassCard>
+            </Reveal>
+
+            <Reveal delay={0.18} className="md:col-span-2">
+              <GlassCard hoverLift className="p-6 h-full">
+                <div className="w-10 h-10 rounded-xl bg-brand-orange/14 flex items-center justify-center mb-4">
+                  <BookmarkCheck className="w-5 h-5 text-brand-orange" />
+                </div>
+                <h3 className="text-lg font-bold text-theme-primary mb-1.5">Save & Track</h3>
+                <p className="text-sm text-theme-secondary">
+                  Move roles from Found → Saved → Applied → Interview with one click.
+                </p>
+              </GlassCard>
+            </Reveal>
+
+            <Reveal delay={0.22} className="md:col-span-6">
+              <GlassCard hoverLift className="p-6 md:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-green/12 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-6 h-6 text-brand-green dark:text-emerald-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-theme-primary">Privacy First</h3>
+                    <p className="text-sm text-theme-secondary">
+                      Row-level database isolation powered by Supabase Auth &amp; Postgres RLS. Your saved pipeline belongs strictly to you.
+                    </p>
+                  </div>
+                </div>
+                <Link to="/login" className="shrink-0">
+                  <GlassButton variant="ghost" className="px-5 py-2.5 text-sm rounded-full">
+                    Create Free Account
+                  </GlassButton>
+                </Link>
+              </GlassCard>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Perfect Match Showcase */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <SectionHeading
+            eyebrow="Curated For You"
+            title="Your Perfect Match is Waiting"
+            subtitle="Every opportunity is normalized, deduplicated, and scored from 0–100% against your stack."
+            className="mb-12"
+          />
+
+          <Reveal className="max-w-2xl mx-auto mb-14">
+            <GlassCard variant="strong" hoverLift className="p-6 md:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+                <div className="flex gap-4">
+                  <div className="w-14 h-14 bg-gradient-to-br from-brand-green to-[#0D2E23] rounded-2xl flex items-center justify-center text-white shrink-0 shadow-md">
+                    <Layers className="w-7 h-7 text-brand-gold" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-theme-secondary mb-1">
+                      e.g. Linear Dynamics
+                    </p>
+                    <h3 className="text-2xl font-bold text-theme-primary mb-1">
+                      Senior Product Designer
+                    </h3>
+                    <p className="text-theme-accent font-semibold mb-3">Linear Dynamics</p>
+
+                    <div className="flex items-center gap-2 text-sm text-theme-secondary mb-4">
+                      <MapPin className="w-4 h-4 text-brand-green dark:text-brand-gold" />
+                      <span>Remote (USA/Canada)</span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mb-5">
+                      {['Product Design', 'Figma', 'SaaS'].map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/10 border border-brand-green/15 dark:border-white/15 text-theme-primary"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <ul className="space-y-2 text-sm text-theme-secondary">
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-brand-orange rounded-full" />
+                        <span>Design end-to-end product features</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-brand-orange rounded-full" />
+                        <span>Collaborate with cross-functional teams</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-brand-orange rounded-full" />
+                        <span>Mentor junior designers</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center sm:items-end justify-between self-stretch shrink-0 mt-4 sm:mt-0 gap-4">
+                  <MatchRing score={94} size={88} />
+                  <Link to="/login" className="w-full sm:w-auto">
+                    <GlassButton variant="primary" className="w-full sm:w-auto px-6 py-2.5 text-sm">
+                      View Details
+                    </GlassButton>
+                  </Link>
+                </div>
+              </div>
+            </GlassCard>
+          </Reveal>
+
+          {/* Auto-Scrolling Marquee with Edge Fade */}
+          <div className="relative marquee-fade overflow-hidden py-3">
+            <div
+              className={`flex gap-5 w-max ${
+                prefersReducedMotion ? 'flex-wrap justify-center w-full' : 'animate-marquee'
+              }`}
+            >
+              {(prefersReducedMotion
+                ? SAMPLE_MARQUEE_MATCHES
+                : [...SAMPLE_MARQUEE_MATCHES, ...SAMPLE_MARQUEE_MATCHES]
+              ).map((item, idx) => (
+                <GlassCard
+                  key={`${item.title}-${idx}`}
+                  hoverLift
+                  className="w-76 sm:w-80 p-5 shrink-0"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                      <h4 className="font-bold text-base text-theme-primary leading-snug">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs font-semibold text-theme-accent mt-0.5">
+                        {item.company}
+                      </p>
+                    </div>
+                    <MatchRing score={item.score} size={58} strokeWidth={7} label="" />
+                  </div>
+                  <p className="text-xs text-theme-secondary flex items-center gap-1.5 mb-3">
+                    <MapPin className="w-3.5 h-3.5 text-brand-green dark:text-brand-gold" />
+                    {item.location}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-green/8 dark:bg-white/10 text-brand-green dark:text-brand-gold"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials Carousel + FAQ Accordion */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 grid lg:grid-cols-2 gap-10 items-start">
+          {/* Carousel */}
+          <Reveal>
+            <GlassCard variant="strong" className="p-7 md:p-8 h-full">
+              <div className="flex items-center justify-between mb-6">
+                <span className="glass-pill px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-brand-green dark:text-brand-gold">
+                  What You Get
+                </span>
+                <div className="flex gap-2">
+                  {TESTIMONIALS.map((t, i) => (
+                    <button
+                      key={t.name}
