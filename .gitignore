@@ -1,0 +1,32 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+
+# Logs & Runtime
+*.log
+npm-debug.log*
+logs/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test & Audit artifacts
+coverage/
+lh-*.json
+parse-lh.cjs
