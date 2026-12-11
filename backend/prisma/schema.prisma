@@ -38,3 +38,41 @@ model Source {
   config      Json
   active      Boolean  @default(true)
 }
+
+model UserProfile {
+  id                    String   @id @default(uuid())
+  role                  String
+  technologies          String[]
+  location_pref         String?
+  experience_level      String?
+  keywords              String[]
+  
+  email                 String?
+  notifications_enabled Boolean  @default(true)
+  
+  userJobStatuses       UserJobStatus[]
+  digestRuns            DigestRun[]
+}
+
+model UserJobStatus {
+  user_id     String
+  job_id      String
+  status      String   // new, saved, applied, ignored, expired
+  match_score Int?
+  stage       String   // found, saved, applied, interview, rejected, accepted
+  notified    Boolean  @default(false)
+  
+  job         Job         @relation(fields: [job_id], references: [id], onDelete: Cascade)
+  userProfile UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, job_id])
+}
+
+model DigestRun {
+  id          String   @id @default(uuid())
+  user_id     String
+  sent_at     DateTime @default(now())
+  job_ids     String[]
+  
+  userProfile UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
