@@ -72,3 +72,77 @@ export default function OpportunityDetail() {
   return (
     <AppShell maxWidth="max-w-6xl">
       <GlassCard variant="strong" className="p-6 md:p-10">
+        {/* Top Pipeline Status Bar */}
+        <div className="glass-dark rounded-2xl py-3.5 px-4 md:px-8 flex items-center justify-between overflow-x-auto no-scrollbar text-white text-sm md:text-base font-bold mb-10">
+          {PIPELINE_STAGES.map((s, index) => {
+            const isActive = s === stage;
+            const isPast = index < currentStageIndex;
+
+            return (
+              <React.Fragment key={s}>
+                <div
+                  className={`relative flex items-center justify-center px-4 py-1.5 rounded-full whitespace-nowrap transition-all ${
+                    isActive
+                      ? 'text-brand-gold border border-brand-gold/80 bg-white/10 shadow-[0_0_18px_rgba(217,160,91,0.3)]'
+                      : isPast
+                        ? 'text-white/70'
+                        : 'text-white/90'
+                  }`}
+                >
+                  {s}
+                </div>
+                {index < PIPELINE_STAGES.length - 1 && (
+                  <ArrowRight
+                    className={`w-4 h-4 shrink-0 mx-2 ${
+                      index === currentStageIndex ? 'text-brand-gold' : 'text-white/40'
+                    }`}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        {/* Top Content Split */}
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-brand-green/10">
+          {/* Left Column: Match Score */}
+          <div className="lg:col-span-3 flex items-center lg:items-start gap-6 lg:gap-4 lg:flex-col">
+            <MatchRing score={match_score} size={112} strokeWidth={8} />
+
+            <div className="text-sm font-semibold text-brand-text space-y-1">
+              {score_breakdown.map((item, i) => (
+                <div key={i} className="text-brand-gray">
+                  <span className="text-brand-green font-bold">+{item.points}</span> {item.label}
+                </div>
+              ))}
+              <div className="border-t border-brand-green/15 mt-2 pt-1.5 font-extrabold text-brand-text">
+                = {match_score}% Match
+              </div>
+            </div>
+          </div>
+
+          {/* Center Column: Job Info */}
+          <div className="lg:col-span-6 flex flex-col justify-center">
+            <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-brand-text mb-2">
+              {job.title}
+            </h1>
+            <a
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-green font-semibold underline decoration-brand-green/30 hover:decoration-brand-green underline-offset-4 text-lg mb-2 inline-flex items-center gap-1.5 w-max"
+            >
+              {job.company}
+              <ExternalLink className="w-4 h-4" />
+            </a>
+            <p className="text-brand-gray font-medium mb-6 text-sm md:text-base">
+              {job.location} | Deadline: {job.deadline} | {job.preferred_location}
+            </p>
+
+            <a
+              href={job.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => updateStage('Applied')}
+              className="w-full"
+            >
