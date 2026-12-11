@@ -274,3 +274,141 @@ export default function Dashboard() {
                 Job Hunter | Daily Brief
               </span>
               <CountdownTimer />
+            </div>
+            <div className="flex items-center gap-4">
+              <h1 className="text-3xl md:text-4xl font-heading font-extrabold text-brand-green dark:text-emerald-300 tracking-tight uppercase tabular-nums">
+                {summary.new} New Matches
+              </h1>
+              {/* Subtle Sparkline */}
+              <svg
+                aria-hidden="true"
+                className="hidden sm:block w-20 h-7 text-brand-green/60 dark:text-brand-gold/70"
+                viewBox="0 0 80 28"
+                fill="none"
+              >
+                <polyline
+                  points="2,24 18,18 32,20 46,10 62,13 78,4"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="glass-pill px-3.5 py-1.5 rounded-full text-sm font-semibold text-theme-secondary tabular-nums">
+              <strong className="text-theme-primary">{summary.saved}</strong> Saved
+            </span>
+            <span className="glass-pill px-3.5 py-1.5 rounded-full text-sm font-semibold text-theme-secondary tabular-nums">
+              <strong className="text-theme-primary">{summary.applied}</strong> Applied
+            </span>
+
+            <GlassButton
+              variant="primary"
+              onClick={() => scanMutation.mutate()}
+              disabled={scanMutation.isPending}
+              className="px-4 py-2 text-sm rounded-full"
+            >
+              <Radar className={`w-4 h-4 ${scanMutation.isPending ? 'animate-spin' : ''}`} />
+              <span>{scanMutation.isPending ? 'Scanning...' : 'Scan Now'}</span>
+            </GlassButton>
+
+            <button
+              type="button"
+              onClick={() => setShowShortcuts(true)}
+              aria-label="Keyboard shortcuts"
+              className="glass-pill w-9 h-9 rounded-full hidden md:flex items-center justify-center text-theme-secondary hover:text-theme-primary cursor-pointer"
+            >
+              <Keyboard className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </GlassCard>
+
+      {/* Glass Segmented Tabs with Count Badges */}
+      <div className="glass rounded-2xl p-1.5 mb-5 flex overflow-x-auto no-scrollbar gap-1">
+        {TABS.map((tab) => {
+          const active = activeTab === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab);
+                setFocusedIdx(-1);
+              }}
+              className={`relative flex-1 min-w-[92px] py-2.5 px-3 rounded-xl text-sm font-bold transition-colors z-10 cursor-pointer flex items-center justify-center gap-2 ${
+                active ? 'text-white' : 'text-theme-secondary hover:text-theme-primary'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="dashboard-tab-pill"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-br from-brand-green to-[#0D2E23] shadow-md -z-10"
+                />
+              )}
+              <span>{tab}</span>
+              <span
+                className={`text-[11px] px-2 py-0.5 rounded-full tabular-nums ${
+                  active
+                    ? 'bg-white/20 text-white'
+                    : 'bg-brand-green/10 dark:bg-white/10 text-theme-secondary'
+                }`}
+              >
+                {tabCount(tab)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search + Sort + Quick Filters */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-theme-secondary absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter by title, company, or skill (press /)"
+            aria-label="Filter opportunities"
+            className="w-full glass rounded-2xl pl-10 pr-4 py-2.5 text-sm font-medium text-theme-primary placeholder:text-theme-secondary/65 outline-none focus:ring-2 focus:ring-brand-green/40"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { key: 'remote', label: 'Remote' },
+            { key: 'internship', label: 'Internship' },
+          ].map((chip) => {
+            const on = quickFilter[chip.key];
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => setQuickFilter((p) => ({ ...p, [chip.key]: !p[chip.key] }))}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  on
+                    ? 'bg-brand-green text-white shadow-sm'
+                    : 'glass-pill text-theme-secondary hover:text-theme-primary'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort opportunities"
+            className="glass-pill px-3.5 py-2 rounded-xl text-xs font-bold text-theme-primary outline-none cursor-pointer"
+          >
+            <option value="best">Best match</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
