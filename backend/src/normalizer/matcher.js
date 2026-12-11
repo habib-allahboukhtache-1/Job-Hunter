@@ -13,3 +13,18 @@ function extractTechnologies(text) {
   
   const foundTechs = new Set();
   const lowerText = text.toLowerCase();
+
+  for (const tech of TECH_KEYWORDS) {
+    // Escape special regex characters like +, .
+    const escapedTech = tech.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    
+    // We use a regex with word boundaries. 
+    // However, word boundaries (\b) can be tricky with non-word chars like + or #.
+    // E.g., for C++, the trailing ++ are non-word chars.
+    let regexPattern;
+    if (/^[A-Za-z0-9]+$/.test(tech)) {
+      // Standard alphanumeric words
+      regexPattern = `\\b${escapedTech}\\b`;
+    } else {
+      // Contains special characters like C++, C#, Node.js
+      // We look for the exact string, ensuring it's surrounded by whitespace or string boundaries
