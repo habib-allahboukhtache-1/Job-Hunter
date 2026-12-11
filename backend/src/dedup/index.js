@@ -72,3 +72,37 @@ function mergeJobs(jobA, jobB) {
     source: mergedSource.join(','),
     date_posted,
     description
+  };
+}
+
+/**
+ * Deduplicates an array of jobs in-memory.
+ */
+function deduplicateJobs(jobs) {
+  const uniqueJobs = [];
+
+  for (const job of jobs) {
+    let duplicateIndex = -1;
+    for (let i = 0; i < uniqueJobs.length; i++) {
+      if (isDuplicate(job, uniqueJobs[i])) {
+        duplicateIndex = i;
+        break;
+      }
+    }
+
+    if (duplicateIndex !== -1) {
+      uniqueJobs[duplicateIndex] = mergeJobs(uniqueJobs[duplicateIndex], job);
+    } else {
+      uniqueJobs.push(job);
+    }
+  }
+
+  return uniqueJobs;
+}
+
+module.exports = {
+  isDuplicate,
+  mergeJobs,
+  deduplicateJobs,
+  normalizeForComparison
+};
