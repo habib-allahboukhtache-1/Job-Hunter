@@ -41,3 +41,45 @@ export default function GlassInput({
             }`}
           />
         )}
+
+        <div className="relative flex-1">
+          {label && (
+            <label
+              htmlFor={id}
+              className={`pointer-events-none absolute left-3.5 transition-all duration-200 ${
+                isFloating
+                  ? 'top-1.5 text-[11px] font-semibold tracking-wide text-brand-green'
+                  : 'top-1/2 -translate-y-1/2 text-sm font-medium text-brand-gray/80'
+              }`}
+            >
+              {label}
+            </label>
+          )}
+          <input
+            id={id}
+            value={value}
+            placeholder={label ? (focused ? placeholder : ' ') : placeholder}
+            onFocus={(e) => {
+              setFocused(true);
+              props.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              props.onBlur?.(e);
+            }}
+            className={`w-full bg-transparent px-3.5 ${
+              label ? 'pt-5 pb-2' : 'py-3.5'
+            } ${rightElement ? 'pr-11' : 'pr-4'} text-sm font-medium text-brand-text placeholder:text-brand-gray/50 outline-none ${inputClassName}`}
+            {...props}
+          />
+        </div>
+
+        {rightElement && (
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+            {rightElement}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
