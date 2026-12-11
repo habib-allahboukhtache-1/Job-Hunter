@@ -45,3 +45,49 @@ async function seed() {
         company: 'Linear Dynamics',
         location: 'Remote (USA/Global)',
         description: 'Mock desc',
+        url: 'http://example.com/1',
+        source: 'mock',
+        raw_hash: 'hash1',
+        technologies: ['Figma', 'React']
+      }
+    });
+
+    const job2 = await prisma.job.create({
+      data: {
+        title: 'Data Scientist',
+        company: 'Vortex Labs',
+        location: 'San Francisco, CA',
+        description: 'Mock desc',
+        url: 'http://example.com/2',
+        source: 'mock',
+        raw_hash: 'hash2',
+        technologies: ['Python', 'SQL']
+      }
+    });
+
+    // 4. Create UserJobStatuses
+    await prisma.userJobStatus.createMany({
+      data: [
+        { user_id: user.id, job_id: job1.id, status: 'new', stage: 'found', match_score: 94, notified: true },
+        { user_id: user.id, job_id: job2.id, status: 'new', stage: 'found', match_score: 88, notified: true }
+      ]
+    });
+
+    // 5. Create DigestRun
+    await prisma.digestRun.create({
+      data: {
+        user_id: user.id,
+        job_ids: [job1.id, job2.id],
+        sent_at: new Date()
+      }
+    });
+
+    console.log('Successfully seeded digest for user:', user.email);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+seed();
