@@ -76,3 +76,41 @@ export default function MatchRing({
           cx="50"
           cy="50"
           r={radius}
+          fill="transparent"
+          stroke="currentColor"
+          className="text-brand-green/12 dark:text-white/12"
+          strokeWidth={strokeWidth}
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="transparent"
+          stroke={ringColor}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={{
+            strokeDashoffset: prefersReducedMotion ? targetOffset : circumference,
+          }}
+          animate={
+            isInView || prefersReducedMotion
+              ? { strokeDashoffset: targetOffset }
+              : { strokeDashoffset: circumference }
+          }
+          transition={{ duration: 0.95, ease: EASE_OUT_EXPO }}
+        />
+      </svg>
+      <div className="relative z-10 flex flex-col items-center justify-center leading-none px-1">
+        <span className={`font-heading font-extrabold tabular-nums text-theme-primary ${scoreTextClass}`}>
+          {shownScore}%
+        </span>
+        {label && (
+          <span className="text-[8px] font-bold uppercase tracking-widest text-theme-secondary mt-0.5">
+            {label}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
