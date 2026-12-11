@@ -394,3 +394,201 @@ export default function Landing() {
   const [showTop, setShowTop] = useState(false);
   const [wordIndex, setWordIndex] = useState(0);
   const [testimonialIdx, setTestimonialIdx] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
+  const [ctaEmail, setCtaEmail] = useState('');
+  const [ctaSubmitted, setCtaSubmitted] = useState(false);
+
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setScrolled(latest > 40);
+    setShowTop(latest > 480);
+  });
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const interval = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % ROTATING_WORDS.length);
+    }, 2800);
+    return () => clearInterval(interval);
+  }, [prefersReducedMotion]);
+
+  const currentWord = ROTATING_WORDS[wordIndex];
+
+  return (
+    <div className="min-h-screen flex flex-col relative">
+      <ScrollProgress />
+
+      {/* Sticky True Glass Pill Navbar (compresses via transform only) */}
+      <header className="sticky top-0 z-50 px-4 sm:px-6 lg:px-8 pt-4">
+        <nav
+          aria-label="Landing navigation"
+          style={{
+            transform: scrolled ? 'scale(0.985) translateY(-2px)' : 'scale(1) translateY(0)',
+          }}
+          className="mx-auto max-w-6xl glass-nav rounded-full px-5 sm:px-6 py-3 flex items-center justify-between transition-transform duration-300"
+        >
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-brand-green/10 group-hover:bg-brand-green/18 transition-colors">
+              <Compass className="w-6 h-6 text-brand-green dark:text-brand-gold" strokeWidth={2.4} />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-brand-orange rounded-full ring-2 ring-white" />
+            </div>
+            <span className="font-heading font-bold text-base sm:text-lg leading-tight text-theme-primary">
+              Job Hunter
+            </span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-6 font-medium text-sm">
+            <a
+              href="#features"
+              className="relative py-1 text-theme-primary/85 hover:text-brand-green dark:hover:text-brand-gold transition-colors after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-brand-orange after:transition-all after:duration-300 hover:after:w-full"
+            >
+              How It Works
+            </a>
+            <a
+              href="#bento"
+              className="relative py-1 text-theme-primary/85 hover:text-brand-green dark:hover:text-brand-gold transition-colors after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-brand-orange after:transition-all after:duration-300 hover:after:w-full"
+            >
+              Features
+            </a>
+            <Link
+              to="/login"
+              className="relative py-1 text-theme-primary/85 hover:text-brand-green dark:hover:text-brand-gold transition-colors after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 after:bg-brand-orange after:transition-all after:duration-300 hover:after:w-full"
+            >
+              Sign In
+            </Link>
+            <ThemeToggle />
+            <Link to="/login">
+              <GlassButton variant="accent" className="px-5 py-2.5 text-sm rounded-full">
+                Get Started
+              </GlassButton>
+            </Link>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="p-2.5 rounded-full glass-pill text-theme-primary min-w-[44px] min-h-[44px] flex items-center justify-center"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobile Nav Overlay */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+              className="md:hidden mt-3 mx-auto max-w-6xl glass-strong rounded-3xl p-5 flex flex-col gap-2 font-medium"
+            >
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-3 rounded-xl hover:bg-white/50 dark:hover:bg-white/10 transition-colors"
+              >
+                How It Works
+              </a>
+              <a
+                href="#bento"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-3 rounded-xl hover:bg-white/50 dark:hover:bg-white/10 transition-colors"
+              >
+                Features
+              </a>
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2.5 px-3 rounded-xl hover:bg-white/50 dark:hover:bg-white/10 transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                <GlassButton variant="accent" className="w-full py-3 rounded-2xl mt-1">
+                  Get Started
+                </GlassButton>
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 md:py-20 grid lg:grid-cols-2 gap-12 lg:gap-10 items-start">
+          <div className="max-w-2xl">
+            <div className="glass-pill inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mb-6">
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-green dark:bg-emerald-400" />
+              <span className="text-xs font-bold tracking-wide text-brand-green dark:text-emerald-300">
+                100+ sources scanned live
+              </span>
+              <Sparkles className="w-3.5 h-3.5 text-theme-accent" />
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] font-extrabold leading-[1.08] text-theme-primary mb-6 tracking-tight">
+              <span className="block">Ditch the Job Board</span>
+              <span className="block">Grind. Let Opportunity</span>
+              <span className="block text-gradient-brand">Find You.</span>
+            </h1>
+
+            <p className="text-base sm:text-lg md:text-xl text-theme-secondary mb-8 leading-relaxed max-w-xl">
+              Stop checking 15 job boards daily. Job Hunter automatically discovers,
+              tracks, and ranks{' '}
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-brand-green/10 dark:bg-white/10 text-brand-green dark:text-brand-gold font-semibold min-w-[116px] justify-center">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={currentWord}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                  >
+                    {currentWord}
+                  </motion.span>
+                </AnimatePresence>
+              </span>{' '}
+              across 100+ sources, delivering the best-fit roles directly to you.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 mb-10">
+              <Link to="/login" className="group relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-brand-green/35 via-brand-orange/30 to-brand-gold/35 blur-md opacity-70 group-hover:opacity-100 transition-opacity"
+                />
+                <GlassButton
+                  variant="primary"
+                  magnetic
+                  className="relative px-7 py-4 text-base sm:text-lg rounded-2xl"
+                >
+                  <span>Find My First Match</span>
+                  <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                </GlassButton>
+              </Link>
+
+              <a href="#features">
+                <GlassButton variant="ghost" className="px-6 py-4 text-base rounded-2xl">
+                  How It Works
+                </GlassButton>
+              </a>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <CountUpStat end={100} suffix="+" label="Sources Monitored" />
+              <CountUpStat end={6} suffix="h" label="Auto-Sync Cycle" />
+              <CountUpStat end={100} suffix="%" label="Personalized Scoring" />
+            </div>
+          </div>
+
+          <div className="lg:pt-2">
+            <HeroVisual />
+          </div>
+        </section>
