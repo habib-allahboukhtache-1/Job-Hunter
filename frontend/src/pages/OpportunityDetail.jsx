@@ -146,3 +146,74 @@ export default function OpportunityDetail() {
               onClick={() => updateStage('Applied')}
               className="w-full"
             >
+              <GlassButton variant="accent" className="w-full py-3.5 text-lg rounded-2xl">
+                Apply Now
+              </GlassButton>
+            </a>
+          </div>
+
+          {/* Right Column: Status Control */}
+          <div className="lg:col-span-3 flex flex-col items-center lg:items-end justify-center">
+            <div className="w-full max-w-[210px]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-gray mb-3 ml-1">
+                Status control
+              </h4>
+
+              <div className="flex flex-col items-center gap-1.5 w-full">
+                {['Applied', 'Interview', 'Rejected/Accepted'].map((targetStage, idx) => (
+                  <React.Fragment key={targetStage}>
+                    {idx > 0 && <ArrowDown className="w-4 h-4 text-brand-gold" />}
+                    <button
+                      type="button"
+                      onClick={() => updateStage(targetStage)}
+                      className={`w-full py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                        stage === targetStage
+                          ? 'bg-gradient-to-br from-brand-green to-[#0D2E23] text-white shadow-md'
+                          : 'glass-pill text-brand-gray hover:text-brand-text hover:bg-white/80'
+                      }`}
+                    >
+                      {targetStage}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
+              <p className="text-xs text-center text-brand-gray font-medium mt-3">
+                Click to advance status
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Middle Section: Technologies Required */}
+        <div className="py-9 border-b border-brand-green/10">
+          <h3 className="text-2xl font-bold font-heading text-brand-text mb-5">
+            Technologies Required
+          </h3>
+          <div className="flex flex-wrap gap-2.5">
+            {job.technologies.map((tech) => (
+              <span
+                key={tech}
+                className="glass-pill px-4 py-2 rounded-full font-bold text-sm flex items-center gap-2 text-brand-text"
+              >
+                <span className="w-5 h-5 rounded-full bg-brand-orange/20 text-brand-orange text-[10px] font-extrabold flex items-center justify-center">
+                  {tech.charAt(0)}
+                </span>
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Section: Full Job Description */}
+        <div className="pt-9 pb-2">
+          <h3 className="text-2xl font-bold font-heading text-brand-text mb-4">
+            Full Job Description
+          </h3>
+          <div className="glass rounded-2xl p-6 text-brand-gray text-sm md:text-base leading-relaxed whitespace-pre-line">
+            {job.description || 'No detailed description provided.'}
+          </div>
+        </div>
+      </GlassCard>
+    </AppShell>
+  );
+}
