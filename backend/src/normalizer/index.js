@@ -92,3 +92,48 @@ async function runNormalizer() {
       location,
       description,
       url,
+      source: source.name,
+      date_posted,
+      deadline,
+      technologies,
+      raw_hash,
+    });
+  }
+
+  console.log(`[Normalizer] Prepared ${jobsToInsert.length} Jobs for insertion.`);
+
+  // 3. Insert into the Job table
+  // We use a loop of upserts or createMany with skipDuplicates.
+  // We use createMany with skipDuplicates to rely on raw_hash unique constraint.
+  try {
+    const result = await prisma.job.createMany({
+      data: jobsToInsert,
+      skipDuplicates: true
+    });
+    console.log(`[Normalizer] Successfully inserted ${result.count} normalized Jobs.`);
+
+    // 4. Cleanup RawJobs that have been processed
+    // We can delete all raw jobs we just processed to keep the table clean for the next pipeline run.
+    const rawJobIds = rawJobs.map(r => r.id);
+    await prisma.rawJob.deleteMany({
+      where: { id: { in: rawJobIds } }
+    });
+    console.log(`[Normalizer] Cleaned up ${rawJobIds.length} processed RawJobs.`);
+
+  } catch (error) {
+    console.error('[Normalizer] Failed to insert normalized jobs:', error);
+  }
+
+  console.log('[Normalizer] Normalization process finished.');
+}
+
+module.exports = { runNormalizer };
+
+// Allow running standalone for testing
+if (require.main === module) {
+  runNormalizer()
+    .catch(e => console.error(e))
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
