@@ -51,3 +51,55 @@ async function runQA2() {
     const rules = { remote_only: true, required_technologies: ['React'] };
     const matched = filterJobs(jobsToFilter, rules);
     if (matched.length === 1 && matched[0].id === '1') {
+      results.verified.push('Filters: Correctly filtered jobs based on remote_only and required_technologies');
+    } else {
+      results.broken.push('Filters: Failed to filter jobs accurately');
+    }
+
+    // 4. Test Notifications Flow
+    console.log('Testing Notifications...');
+    const { triggerNotifications } = require('./src/notifications/index');
+    // Ensure this user has a 'new', un-notified match
+    const notifyJob = await prisma.job.create({ data: { title: 'Notify Test', company: 'Test', description: 'x', url: 'x', source: 'x', raw_hash: `nhash_${Date.now()}` }});
+    await prisma.userJobStatus.create({ data: { user_id: uid, job_id: notifyJob.id, status: 'new', stage: 'found', match_score: 99, notified: false }});
+    
+    await triggerNotifications(); // will trigger for all un-notified
+
+    const afterNotify = await prisma.userJobStatus.findUnique({ where: { user_id_job_id: { user_id: uid, job_id: notifyJob.id } }});
+    if (afterNotify.notified === true) {
+      results.verified.push('Notifications: Successfully marked jobs as notified after digest run');
+      
+      // Verify DigestRun was created
+      const runs = await prisma.digestRun.findMany({ where: { user_id: uid } });
+      if (runs.length > 0 && runs[0].job_ids.includes(notifyJob.id)) {
+        results.verified.push('Notifications: Successfully created DigestRun historical record');
+      } else {
+        results.broken.push('Notifications: Failed to create DigestRun record');
+      }
+    } else {
+      results.broken.push('Notifications: Failed to mark job as notified');
+    }
+
+    // Test disabled notifications
+    await prisma.userProfile.update({ where: { id: uid }, data: { notifications_enabled: false } });
+    const notifyJob2 = await prisma.job.create({ data: { title: 'Notify Disabled Test', company: 'Test', description: 'x', url: 'x', source: 'x', raw_hash: `nhash2_${Date.now()}` }});
+    await prisma.userJobStatus.create({ data: { user_id: uid, job_id: notifyJob2.id, status: 'new', stage: 'found', match_score: 99, notified: false }});
+    
+    await triggerNotifications();
+    const afterDisabled = await prisma.userJobStatus.findUnique({ where: { user_id_job_id: { user_id: uid, job_id: notifyJob2.id } }});
+    if (afterDisabled.notified === false) {
+      results.verified.push('Notifications: Successfully skipped user when notifications_enabled is false');
+    } else {
+      results.broken.push('Notifications: Triggered notification even when disabled');
+    }
+
+  } catch (err) {
+    console.error(err);
+  } finally {
+    console.log('\n--- RESULTS ---');
+    console.log(JSON.stringify(results, null, 2));
+    process.exit(0);
+  }
+}
+
+runQA2();
