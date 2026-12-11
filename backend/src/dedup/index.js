@@ -35,3 +35,40 @@ function isDuplicate(jobA, jobB) {
  * - Merges technologies
  * - Keeps earliest date_posted
  * - Combines sources
+ */
+function mergeJobs(jobA, jobB) {
+  // Combine URLs, making sure we don't have duplicates
+  const urlsA = jobA.url ? jobA.url.split(',').map(u => u.trim()) : [];
+  const urlsB = jobB.url ? jobB.url.split(',').map(u => u.trim()) : [];
+  const mergedUrls = [...new Set([...urlsA, ...urlsB])].filter(Boolean);
+  
+  // Combine technologies
+  const techA = jobA.technologies || [];
+  const techB = jobB.technologies || [];
+  const mergedTech = [...new Set([...techA, ...techB])];
+  
+  // Combine sources
+  const srcA = jobA.source ? jobA.source.split(',').map(s => s.trim()) : [];
+  const srcB = jobB.source ? jobB.source.split(',').map(s => s.trim()) : [];
+  const mergedSource = [...new Set([...srcA, ...srcB])].filter(Boolean);
+
+  // Take the earliest date
+  let date_posted = jobA.date_posted;
+  if (jobB.date_posted) {
+    if (!date_posted || new Date(jobB.date_posted) < new Date(date_posted)) {
+      date_posted = jobB.date_posted;
+    }
+  }
+
+  // Choose the longest description as it probably has more detail
+  const descA = jobA.description || '';
+  const descB = jobB.description || '';
+  const description = descA.length >= descB.length ? descA : descB;
+
+  return {
+    ...jobA,
+    url: mergedUrls.join(','),
+    technologies: mergedTech,
+    source: mergedSource.join(','),
+    date_posted,
+    description
