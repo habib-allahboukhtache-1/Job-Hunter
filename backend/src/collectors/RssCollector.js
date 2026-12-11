@@ -15,3 +15,19 @@ class RssCollector extends BaseCollector {
       return feed.items.map(item => ({
         payload: {
           title: item.title,
+          link: item.link,
+          pubDate: item.pubDate,
+          contentSnippet: item.contentSnippet,
+          content: item.content,
+          guid: item.guid,
+          ...item
+        }
+      }));
+    } catch (error) {
+      console.error(`[RssCollector] Error fetching RSS from ${this.source.url}:`, error.message);
+      throw error;
+    }
+  }
+}
+
+module.exports = RssCollector;
