@@ -28,3 +28,16 @@ function extractTechnologies(text) {
     } else {
       // Contains special characters like C++, C#, Node.js
       // We look for the exact string, ensuring it's surrounded by whitespace or string boundaries
+      regexPattern = `(?:^|\\s|\\W)${escapedTech}(?:\\s|\\W|$)`;
+    }
+
+    const regex = new RegExp(regexPattern, 'i');
+    if (regex.test(lowerText)) {
+      foundTechs.add(tech);
+    }
+  }
+
+  return Array.from(foundTechs);
+}
+
+module.exports = { extractTechnologies };
