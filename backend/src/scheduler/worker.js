@@ -115,3 +115,40 @@ async function runPipeline() {
               match_score: score
             },
             create: {
+              user_id: user.id,
+              job_id: job.id,
+              status: 'new',
+              stage: 'found',
+              match_score: score
+            }
+          });
+          newMatchesCount++;
+        }
+      }
+    }
+    
+    const filterDuration = ((Date.now() - filterStart) / 1000).toFixed(2);
+    console.log(`[Pipeline] Stage 4 & 5 (Filter/Rank/Insert) finished in ${filterDuration}s. Created/Updated ${newMatchesCount} matches.\n`);
+
+    // STAGE 6: Notifications
+    const notifyStart = Date.now();
+    await triggerNotifications();
+    const notifyDuration = ((Date.now() - notifyStart) / 1000).toFixed(2);
+    console.log(`[Pipeline] Stage 6 (Notifications) finished in ${notifyDuration}s\n`);
+
+  } catch (error) {
+    console.error('[Pipeline] FATAL ERROR during pipeline execution:', error);
+  } finally {
+    const totalDuration = ((Date.now() - pipelineStart) / 1000).toFixed(2);
+    console.log(`=========================================`);
+    console.log(`[Pipeline] Total Run Finished in ${totalDuration}s`);
+    console.log(`=========================================\n`);
+  }
+}
+
+module.exports = { runPipeline };
+
+// Allow immediate run if passed an argument for testing via CLI
+if (require.main === module && process.argv.includes('--run-now')) {
+  runPipeline();
+}
