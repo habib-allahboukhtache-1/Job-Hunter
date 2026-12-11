@@ -988,3 +988,199 @@ export default function Landing() {
                   {TESTIMONIALS.map((t, i) => (
                     <button
                       key={t.name}
+                      type="button"
+                      onClick={() => setTestimonialIdx(i)}
+                      aria-label={`Show quote ${i + 1}`}
+                      className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                        testimonialIdx === i
+                          ? 'w-7 bg-brand-green dark:bg-brand-gold'
+                          : 'w-2.5 bg-brand-green/25 dark:bg-white/25'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <Quote className="w-8 h-8 text-brand-orange/60 mb-4" />
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={testimonialIdx}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                >
+                  <p className="text-base md:text-lg font-medium text-theme-primary leading-relaxed mb-6">
+                    “{TESTIMONIALS[testimonialIdx].quote}”
+                  </p>
+                  <div>
+                    <p className="font-bold text-sm text-theme-primary">
+                      {TESTIMONIALS[testimonialIdx].name}
+                    </p>
+                    <p className="text-xs text-theme-secondary">
+                      {TESTIMONIALS[testimonialIdx].role}
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </GlassCard>
+          </Reveal>
+
+          {/* FAQ Accordion */}
+          <Reveal delay={0.1}>
+            <div className="space-y-3">
+              {FAQS.map((item, i) => {
+                const isOpen = openFaq === i;
+                return (
+                  <GlassCard key={item.q} className="overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : i)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left font-bold text-sm sm:text-base text-theme-primary cursor-pointer"
+                    >
+                      <span>{item.q}</span>
+                      {isOpen ? (
+                        <ChevronUp className="w-4 h-4 text-brand-orange shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-theme-secondary shrink-0" />
+                      )}
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <p className="px-6 pb-4 text-sm text-theme-secondary leading-relaxed">
+                            {item.a}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </GlassCard>
+                );
+              })}
+            </div>
+          </Reveal>
+        </section>
+
+        {/* Final Dark-Green Glass CTA Banner */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 mb-8">
+          <Reveal>
+            <div className="conic-glow-border rounded-[30px] p-[2px] shadow-[0_24px_60px_-14px_rgba(18,63,48,0.45)]">
+              <div className="glass-dark rounded-[28px] p-8 md:p-14 text-center text-white relative overflow-hidden z-10">
+                {!prefersReducedMotion && (
+                  <>
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ y: [-8, 8, -8], opacity: [0.35, 0.7, 0.35] }}
+                      transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+                      className="absolute top-6 left-10 w-16 h-16 rounded-full bg-brand-gold/25 blur-xl"
+                    />
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ y: [8, -8, 8], opacity: [0.3, 0.65, 0.3] }}
+                      transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+                      className="absolute bottom-6 right-12 w-20 h-20 rounded-full bg-brand-orange/25 blur-xl"
+                    />
+                  </>
+                )}
+
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold mb-4 text-white">
+                  Stop Searching, Start Applying.
+                </h2>
+                <p className="text-white/85 mb-8 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
+                  Join ambitious professionals who let the best opportunities come to them. Create your account for free and see what's matched for you.
+                </p>
+
+                {ctaSubmitted ? (
+                  <div className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white/15 border border-white/25 text-white font-semibold">
+                    <CheckCircle2 className="w-5 h-5 text-brand-gold" />
+                    <span>Ready! Continue to sign up with {ctaEmail}.</span>
+                    <Link to="/login" className="underline font-bold ml-1 text-brand-gold">
+                      Open Sign Up →
+                    </Link>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (ctaEmail.trim()) setCtaSubmitted(true);
+                    }}
+                    className="max-w-lg mx-auto flex flex-col sm:flex-row gap-3 relative z-10"
+                  >
+                    <input
+                      type="email"
+                      value={ctaEmail}
+                      onChange={(e) => setCtaEmail(e.target.value)}
+                      placeholder="you@domain.com"
+                      aria-label="Email address"
+                      className="flex-1 bg-white/18 backdrop-blur-md border border-white/35 rounded-2xl px-4 py-3.5 text-white placeholder:text-white/80 focus:outline-none focus:ring-2 focus:ring-brand-gold"
+                      required
+                    />
+                    <GlassButton
+                      type="submit"
+                      variant="accent"
+                      className="w-full sm:w-auto px-6 py-3.5 rounded-2xl whitespace-nowrap"
+                    >
+                      Sign Up for Job Hunter
+                    </GlassButton>
+                  </form>
+                )}
+                <p className="text-white/75 text-xs mt-4 font-medium">
+                  No credit card required.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+
+      {/* Polished Glass Footer */}
+      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+        <div className="glass rounded-3xl px-6 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <Compass className="w-5 h-5 text-brand-green dark:text-brand-gold" />
+            <span className="font-heading font-bold text-base text-theme-primary">
+              Job Hunter
+            </span>
+          </div>
+
+          <div className="flex items-center gap-6 text-sm font-medium text-theme-secondary">
+            <a href="#features" className="hover:text-brand-orange transition-colors">
+              How It Works
+            </a>
+            <a href="#bento" className="hover:text-brand-orange transition-colors">
+              Features
+            </a>
+            <Link to="/login" className="hover:text-brand-orange transition-colors">
+              Sign In
+            </Link>
+            <ThemeToggle />
+          </div>
+        </div>
+      </footer>
+
+      {/* Back to Top Button */}
+      <AnimatePresence>
+        {showTop && (
+          <motion.button
+            type="button"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 12 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+            className="fixed bottom-6 right-6 z-40 glass-strong w-11 h-11 rounded-full flex items-center justify-center text-theme-primary shadow-lg hover:scale-105 transition-transform cursor-pointer"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
