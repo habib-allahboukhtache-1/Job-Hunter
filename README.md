@@ -122,3 +122,29 @@ npm run worker
 cd backend && npm test
 
 # Frontend lint & production build
+cd frontend && npm run lint && npm run build
+```
+
+---
+
+## $0 Free-Tier Deployment
+
+1. **Database & Auth:** Supabase Free Tier (connection pooler `DATABASE_URL` + `DIRECT_URL` for migrations).
+2. **Frontend:** Vercel Hobby Tier (Root Directory: `frontend`, set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL`).
+3. **Backend API:** Render Free Web Service (Root Directory: `backend`, Build: `npm install && npx prisma generate`, Start: `npm start`).
+4. **6-Hour Scheduler:** [cron-job.org](https://cron-job.org) sending `POST https://<your-backend>/api/worker/run` every 6 hours with header `Authorization: Bearer <CRON_SECRET>`.
+5. **Email Digests:** Resend Free Tier (`RESEND_API_KEY`; set `RESEND_FROM_EMAIL` once your domain is verified).
+
+---
+
+## Keyboard Shortcuts (Dashboard)
+
+| Shortcut | Action |
+| --- | --- |
+| `J` / `K` | Move between job cards |
+| `S` | Save focused job |
+| `I` | Ignore focused job |
+| `A` | Apply to focused job |
+| `/` | Focus search bar |
+| `Cmd / Ctrl + K` | Open command palette |
+| `?` | Show shortcuts modal |
