@@ -45,3 +45,50 @@ async function runNormalizer() {
   // 2. Iterate through RawJobs and normalize them
   for (const raw of rawJobs) {
     const source = sourceMap.get(raw.source_id);
+    if (!source || !source.config || !source.config.mapping) {
+      console.warn(`[Normalizer] Skipping RawJob ${raw.id} because source mapping is missing.`);
+      continue;
+    }
+
+    const mapping = source.config.mapping;
+    const payload = raw.payload;
+
+    // Field Mapping
+    const title = extractField(payload, mapping.title) || 'Unknown Title';
+    const company = extractField(payload, mapping.company) || 'Unknown Company';
+    const location = extractField(payload, mapping.location) || null;
+    const description = extractField(payload, mapping.description) || '';
+    const url = extractField(payload, mapping.url) || source.url;
+    
+    // Parse Dates safely
+    let date_posted = null;
+    if (mapping.date_posted) {
+      const parsedDate = new Date(extractField(payload, mapping.date_posted));
+      if (!isNaN(parsedDate.getTime())) {
+        date_posted = parsedDate;
+      }
+    }
+
+    let deadline = null;
+    if (mapping.deadline) {
+      const parsedDeadline = new Date(extractField(payload, mapping.deadline));
+      if (!isNaN(parsedDeadline.getTime())) {
+        deadline = parsedDeadline;
+      }
+    }
+
+    // Keyword Extraction
+    const combinedText = `${title} ${description}`;
+    const technologies = extractTechnologies(combinedText);
+
+    // Hash Generation for Deduplication
+    // We hash a combination of title + company + url
+    const hashPayload = `${title.toLowerCase().trim()}|${company.toLowerCase().trim()}|${url.toLowerCase().trim()}`;
+    const raw_hash = crypto.createHash('sha256').update(hashPayload).digest('hex');
+
+    jobsToInsert.push({
+      title,
+      company,
+      location,
+      description,
+      url,
