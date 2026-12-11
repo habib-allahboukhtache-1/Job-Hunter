@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123F30" />
+    <title>Job Hunter — Automated Job & Internship Discovery</title>
+    <meta
+      name="description"
+      content="Stop checking 15 job boards daily. Job Hunter automatically discovers, deduplicates, and ranks job and internship opportunities across 100+ sources."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://opportunity-hunter.vercel.app/" />
+
+    <!-- Prevent dark-mode flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('oh-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Job Hunter — Let Opportunity Find You" />
+    <meta
+      property="og:description"
+      content="Automated job and internship discovery across 100+ sources with personalized match scoring."
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Job Hunter — Let Opportunity Find You" />
+    <meta
+      name="twitter:description"
+      content="Automated job and internship discovery across 100+ sources with personalized match scoring."
+    />
+
+    <!-- Fonts (non-render-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=optional"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=optional"
+      />
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
