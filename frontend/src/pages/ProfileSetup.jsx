@@ -244,3 +244,124 @@ export default function ProfileSetup() {
                 >
                   <option value="">Anywhere</option>
                   <option value="Remote">Remote Only</option>
+                  <option value="Hybrid">Hybrid / On-site</option>
+                </select>
+              </div>
+
+              <GlassInput
+                id="required-keywords"
+                type="text"
+                label="Required Keywords (comma separated)"
+                icon={Tag}
+                value={keywords}
+                onChange={(e) => setKeywords(e.target.value)}
+                placeholder="e.g. startup, machine learning, B2B"
+              />
+            </div>
+
+            {error && (
+              <div className="mt-4 bg-red-500/12 border border-red-400/45 text-red-700 dark:text-red-300 px-4 py-2.5 rounded-xl text-sm text-center font-medium">
+                {error}
+              </div>
+            )}
+
+            <div className="mt-10 flex flex-col-reverse sm:flex-row justify-between items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(2)}
+                className="text-theme-accent font-semibold underline-offset-4 hover:underline transition-all text-sm sm:text-base cursor-pointer"
+              >
+                Previous: Tech Stack
+              </button>
+              <GlassButton
+                variant="accent"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="px-8 py-3.5 rounded-full w-full sm:w-auto"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  'Find My Opportunities'
+                )}
+              </GlassButton>
+            </div>
+          </motion.div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <AppShell maxWidth="max-w-4xl">
+      <div className="flex flex-col items-center pt-2 md:pt-6">
+        <div className="flex items-center gap-4 mb-8">
+          <h1 className="font-heading font-extrabold text-2xl md:text-3xl text-theme-primary">
+            Profile Setup
+          </h1>
+          <MatchRing score={completeness} size={66} strokeWidth={7} label="READY" />
+        </div>
+
+        {/* Glass Progress Stepper */}
+        <div className="w-full max-w-2xl mb-10">
+          <div className="flex items-center justify-between relative px-2 md:px-12">
+            <div className="absolute left-[15%] right-[50%] top-4 md:top-5 h-0.5 bg-brand-green/60 z-0" />
+            <div
+              className={`absolute left-[50%] right-[15%] top-4 md:top-5 h-0.5 z-0 transition-colors duration-300 ${
+                currentStep === 3 ? 'bg-brand-green/60' : 'bg-brand-green/15 dark:bg-white/15'
+              }`}
+            />
+
+            {[
+              { step: 1, label: 'Role & Experience' },
+              { step: 2, label: 'Tech Stack' },
+              { step: 3, label: 'Preferences & Keywords' },
+            ].map((item) => {
+              const active = currentStep === item.step;
+              const done = currentStep > item.step;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={() => setCurrentStep(item.step)}
+                  className="relative z-10 flex flex-col items-center gap-2 cursor-pointer group"
+                >
+                  <div
+                    className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center transition-all duration-300 ${
+                      done || active
+                        ? 'bg-gradient-to-br from-brand-green to-[#0D2E23] text-white shadow-md ring-4 ring-white/50 dark:ring-white/15'
+                        : 'glass-pill text-theme-secondary'
+                    }`}
+                  >
+                    {done ? (
+                      <Check className="w-5 h-5" strokeWidth={3} />
+                    ) : (
+                      <span className="font-bold text-sm md:text-base">{item.step}</span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-xs md:text-sm text-center leading-tight max-w-[90px] md:max-w-none ${
+                      active || done
+                        ? 'text-theme-primary font-bold'
+                        : 'text-theme-secondary font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <GlassCard variant="strong" className="w-full max-w-[660px] p-6 md:p-11 min-h-[400px]">
+          <AnimatePresence mode="wait">{renderStepContent()}</AnimatePresence>
+        </GlassCard>
+      </div>
+    </AppShell>
+  );
+}
