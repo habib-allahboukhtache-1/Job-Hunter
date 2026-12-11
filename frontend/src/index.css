@@ -116,3 +116,121 @@ html.dark ::-webkit-scrollbar-thumb {
 /* --- Glass Surface Utilities --- */
 .glass {
   background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(165%);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+}
+
+.glass-nav {
+  background: var(--glass-nav-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 30px -10px rgba(18, 63, 48, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 0.72);
+}
+
+html.dark .glass-nav {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-dark {
+  background: var(--glass-bg-dark);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border-dark);
+  box-shadow: 0 18px 42px -10px rgba(12, 44, 33, 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.glass-pill {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 6px 18px -4px rgba(18, 63, 48, 0.10), inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+html.dark .glass-pill {
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Cursor spotlight overlay via --mx / --my */
+.spotlight-card {
+  position: relative;
+}
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(217, 160, 91, 0.18),
+    rgba(18, 63, 48, 0.06) 45%,
+    transparent 70%
+  );
+  z-index: 1;
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Chrome / Safari Autofill Glass Override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary) !important;
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 252, 245, 0.72) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F2F4EF !important;
+  -webkit-box-shadow: 0 0 0 1000px rgba(18, 42, 33, 0.85) inset !important;
+}
+
+/* --- Clean Animated Brand Gradient Text --- */
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.text-gradient-brand {
+  background: linear-gradient(115deg, #123F30 0%, #1D7A56 32%, #D9A05B 68%, #C8664A 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 10s ease-in-out infinite;
+}
+html.dark .text-gradient-brand {
+  background: linear-gradient(115deg, #4FD19E 0%, #7CE0B8 34%, #D9A05B 68%, #E58A6E 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Animated Conic Border --- */
+@keyframes border-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.conic-glow-border {
+  position: relative;
+  overflow: hidden;
+}
