@@ -17,3 +17,20 @@ export default function ThemeToggle({ className = '' }) {
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
+          key={isDark ? 'moon' : 'sun'}
+          initial={prefersReducedMotion ? false : { rotate: -45, scale: 0.6, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={prefersReducedMotion ? undefined : { rotate: 45, scale: 0.6, opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="flex items-center justify-center"
+        >
+          {isDark ? (
+            <Sun className="w-4 h-4 text-brand-gold" />
+          ) : (
+            <Moon className="w-4 h-4 text-brand-green" />
+          )}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
