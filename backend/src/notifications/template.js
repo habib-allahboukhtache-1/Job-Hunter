@@ -18,3 +18,23 @@ function generateDigestEmail(jobs) {
         </div>
         <div style="background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 9999px; font-weight: 600; font-size: 12px;">
           ${job.match_score}% Match
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Your Job Matches</title>
+      </head>
+      <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; padding: 20px; margin: 0;">
+        <div style="max-width: 600px; margin: 0 auto;">
+          
+          <div style="text-align: center; margin-bottom: 24px;">
+            <h1 style="color: #111827; margin: 0; font-size: 24px;">🔥 ${jobs.length} new opportunities</h1>
+            <p style="color: #6b7280; margin-top: 8px;">We found these highly ranked matches based on your profile.</p>
+          </div>
