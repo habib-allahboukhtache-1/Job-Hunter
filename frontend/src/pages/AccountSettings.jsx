@@ -130,3 +130,67 @@ export default function AccountSettings() {
 
               <div className="flex items-start justify-between gap-4">
                 <div>
+                  <h3 className="text-theme-primary font-semibold text-base md:text-lg">
+                    Digest Emails
+                  </h3>
+                  <p className="text-theme-secondary text-sm leading-snug mt-1 max-w-[230px]">
+                    Opt-in for summary digests
+                  </p>
+                </div>
+                <Toggle checked={digestEmails} onChange={handleToggleDigest} />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="pt-8 border-t border-brand-green/10 dark:border-white/10">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-brand-orange/14 flex items-center justify-center">
+              <User className="w-5 h-5 text-brand-orange" />
+            </div>
+            <h2 className="text-2xl font-bold font-heading text-theme-primary">
+              Profile
+            </h2>
+          </div>
+
+          <div className="flex flex-col md:flex-row items-start gap-6">
+            <div className="flex flex-col gap-3 shrink-0 w-full sm:w-auto">
+              <GlassButton
+                variant="accent"
+                onClick={() => navigate('/profile-setup')}
+                className="px-6 py-2.5 rounded-full"
+              >
+                <Edit2 className="w-4 h-4" /> Edit Profile
+              </GlassButton>
+
+              <GlassButton
+                variant="ghost"
+                onClick={async () => {
+                  await signOut();
+                  navigate('/');
+                }}
+                className="px-6 py-2.5 rounded-full"
+              >
+                <LogOut className="w-4 h-4" /> Sign Out
+              </GlassButton>
+            </div>
+
+            <div className="text-theme-primary text-base leading-relaxed font-medium max-w-[500px]">
+              Review and update your skills, state, job preferences, and technologies.
+              <br />
+              Return to profile setup flow.
+              <br />
+              <button
+                type="button"
+                onClick={() => navigate('/profile-setup')}
+                className="text-brand-green dark:text-brand-gold font-semibold hover:underline mt-1.5 cursor-pointer"
+              >
+                Go to Profile Setup Flow
+              </button>
+            </div>
+          </div>
+        </section>
+      </GlassCard>
+    </AppShell>
+  );
+}
