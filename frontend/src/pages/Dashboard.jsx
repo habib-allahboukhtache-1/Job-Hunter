@@ -412,3 +412,141 @@ export default function Dashboard() {
             <option value="newest">Newest</option>
           </select>
         </div>
+      </div>
+
+      {/* Job List */}
+      <div className="space-y-4">
+        {loading ? (
+          <div className="space-y-4">
+            <JobCardSkeleton />
+            <JobCardSkeleton />
+            <JobCardSkeleton />
+          </div>
+        ) : visibleJobs.length === 0 ? (
+          <GlassCard variant="strong" className="text-center py-14 px-6">
+            <motion.div
+              animate={!prefersReducedMotion ? { y: [-4, 4, -4] } : undefined}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-16 h-16 rounded-2xl bg-brand-orange/12 border border-brand-orange/25 flex items-center justify-center mx-auto mb-5"
+            >
+              <Compass className="w-8 h-8 text-brand-orange" />
+            </motion.div>
+            <h3 className="text-xl font-bold text-theme-primary mb-2">
+              {searchQuery || quickFilter.remote || quickFilter.internship
+                ? 'No matches for those filters'
+                : activeTab === 'New'
+                  ? "We're scanning for jobs..."
+                  : `No ${activeTab.toLowerCase()} jobs yet`}
+            </h3>
+            <p className="text-theme-secondary max-w-md mx-auto text-sm md:text-base mb-6">
+              {searchQuery || quickFilter.remote || quickFilter.internship
+                ? 'Try clearing your search or quick filter chips.'
+                : activeTab === 'New'
+                  ? 'Your profile is set up! Trigger Scan Now or check back after the next scheduled cycle.'
+                  : `You haven't marked any jobs as ${activeTab.toLowerCase()} yet.`}
+            </p>
+            {activeTab === 'New' ? (
+              <GlassButton variant="primary" onClick={() => scanMutation.mutate()} className="px-6 py-2.5 text-sm rounded-full">
+                Scan Now
+              </GlassButton>
+            ) : (
+              <GlassButton variant="ghost" onClick={() => setActiveTab('New')} className="px-6 py-2.5 text-sm rounded-full">
+                Browse New Matches
+              </GlassButton>
+            )}
+          </GlassCard>
+        ) : (
+          <AnimatePresence mode="popLayout">
+            {visibleJobs.map((match, idx) => {
+              const job = match.job || {};
+              const postedAgo = formatPostedAgo(job.date_posted);
+              const isExpanded = expandedId === match.job_id;
+              const isFocused = focusedIdx === idx;
+              const isApplied = appliedIds[match.job_id] || activeTab === 'Applied';
+              const techs = Array.isArray(job.technologies) ? job.technologies.slice(0, 4) : [];
+
+              return (
+                <motion.div
+                  key={match.job_id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, x: -24, height: 0 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: Math.min(idx * 0.035, 0.2),
+                    ease: EASE_OUT_EXPO,
+                  }}
+                >
+                  <GlassCard
+                    variant="strong"
+                    hoverLift
+                    className={`p-5 md:p-6 transition-all ${
+                      isFocused ? 'ring-2 ring-brand-gold' : ''
+                    }`}
+                  >
+                    <div className="flex flex-col md:flex-row items-center md:items-start gap-5 md:gap-6">
+                      <MatchRing score={match.match_score} size={80} />
+
+                      {/* Job Details */}
+                      <div className="flex-grow flex flex-col items-center md:items-start text-center md:text-left w-full min-w-0">
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
+                          <Link
+                            to={`/opportunity/${match.job_id}`}
+                            className="text-lg md:text-xl font-bold text-theme-primary hover:text-brand-green dark:hover:text-brand-gold transition-colors"
+                          >
+                            {job.title}
+                          </Link>
+                          {job.source && (
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-green/10 dark:bg-white/10 text-brand-green dark:text-brand-gold">
+                              {job.source}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-sm mb-3">
+                          {job.company && (
+                            <a
+                              href={job.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-brand-green dark:text-emerald-300 font-semibold underline decoration-brand-green/30 underline-offset-4"
+                            >
+                              {job.company}
+                            </a>
+                          )}
+                          {job.location && (
+                            <span className="text-theme-secondary font-medium inline-flex items-center gap-1">
+                              <MapPin className="w-3.5 h-3.5 text-brand-orange shrink-0" />
+                              {job.location}
+                            </span>
+                          )}
+                          {postedAgo && (
+                            <span className="text-theme-secondary text-xs font-medium">
+                              • {postedAgo}
+                            </span>
+                          )}
+                        </div>
+
+                        {techs.length > 0 && (
+                          <div className="flex flex-wrap justify-center md:justify-start gap-1.5 mb-2">
+                            {techs.map((tech) => (
+                              <span
+                                key={tech}
+                                className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/70 dark:bg-white/10 border border-brand-green/12 dark:border-white/15 text-theme-primary"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {job.description && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedId(isExpanded ? null : match.job_id)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-theme-secondary hover:text-theme-primary mt-1 cursor-pointer"
+                          >
+                            {isExpanded ? (
+                              <>
+                                Hide preview <ChevronUp className="w-3.5 h-3.5" />
+                              </>
