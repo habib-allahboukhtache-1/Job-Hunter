@@ -24,3 +24,15 @@ const TECH_KEYWORDS = [
   'GCP',
   'Docker',
   'Kubernetes',
+  'GraphQL',
+  'PostgreSQL',
+  'MongoDB',
+  'MySQL',
+  'Redis',
+  'Elasticsearch',
+  'Prisma',
+  'Supabase',
+  'Tailwind'
+];
+
+module.exports = TECH_KEYWORDS;
