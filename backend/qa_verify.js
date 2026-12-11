@@ -64,3 +64,68 @@ async function runVerification() {
     const ownerAuth = existingUser.users.find(u => u.email === successEmail);
     if (!ownerAuth) {
         const { data: newUser } = await adminSupabase.auth.admin.createUser({ email: successEmail, password, email_confirm: true });
+        ownerUid = newUser.user.id;
+    } else {
+        ownerUid = ownerAuth.id;
+    }
+
+    // Ensure they exist in UserProfile and have notifications enabled
+    await prisma.userProfile.upsert({
+      where: { id: ownerUid },
+      update: { notifications_enabled: true, email: successEmail },
+      create: { id: ownerUid, email: successEmail, role: 'user', notifications_enabled: true }
+    });
+
+    // Seed a job
+    const jobS1 = await prisma.job.create({ data: { title: 'Success Job 1', company: 'Success1', description: 'x', url: 'x', source: 'x', raw_hash: `hash_s_${Date.now()}` }});
+    await prisma.userJobStatus.upsert({
+      where: { user_id_job_id: { user_id: ownerUid, job_id: jobS1.id } },
+      update: { status: 'new', stage: 'found', match_score: 100, notified: false },
+      create: { user_id: ownerUid, job_id: jobS1.id, status: 'new', stage: 'found', match_score: 100, notified: false }
+    });
+
+    await triggerNotifications();
+
+    // Verify DB state
+    const statusS = await prisma.userJobStatus.findUnique({ where: { user_id_job_id: { user_id: ownerUid, job_id: jobS1.id } } });
+    if (statusS.notified === true) {
+      results.verified.push('Notifications (Success): Job successfully marked notified=true after valid Resend API call');
+    } else {
+      results.broken.push('Notifications (Success): Job remained notified=false despite using valid recipient email');
+    }
+
+    // ---- 3. REGRESSION CHECKS (RLS) ----
+    console.log('\n[3] Testing RLS Regression...');
+    const { data: loginData } = await adminSupabase.auth.admin.generateLink({
+        type: 'magiclink',
+        email: failEmail2
+    });
+    // Can't easily use magic link for JS client login.
+    // I'll just sign in with password using normal client since we know the password.
+    const supabase = createClient(SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+    await supabase.auth.signInWithPassword({ email: failEmail2, password });
+
+    const { data: rlsData, error: rlsError } = await supabase
+      .from('UserJobStatus')
+      .select('*')
+      .eq('user_id', uid1); // B tries to read A's data
+
+    if (rlsError) {
+      results.broken.push(`RLS Regression: Error querying: ${rlsError.message}`);
+    } else if (rlsData && rlsData.length > 0) {
+      results.broken.push(`RLS Regression: User B was able to read User A's data! Length: ${rlsData.length}`);
+    } else {
+      results.verified.push('RLS Regression: Postgres still correctly blocking User B from reading User A');
+    }
+
+  } catch (err) {
+    console.error('Test script crashed:', err);
+    results.broken.push(`Script crashed: ${err.message}`);
+  } finally {
+    console.log('\n--- VERIFICATION RESULTS ---');
+    console.log(JSON.stringify(results, null, 2));
+    process.exit(0);
+  }
+}
+
+runVerification();
