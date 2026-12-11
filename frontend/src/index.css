@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-beige: #F3EFDF;
+  --color-brand-green: #123F30;
+  --color-brand-green-hover: #0C2C21;
+  --color-brand-orange: #C8664A;
+  --color-brand-orange-hover: #AD5238;
+  --color-brand-gold: #D9A05B;
+  --color-brand-text: #151B18;
+  --color-brand-gray: #4A5550;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  --radius-glass: 1.5rem;
+  --radius-glass-lg: 1.75rem;
+}
+
+:root {
+  --surface-page: #F3EFDF;
+  --text-primary: #151B18;
+  --text-secondary: #4A5550;
+  --text-accent-aa: #A8492E;
+
+  --glass-bg: rgba(255, 252, 245, 0.56);
+  --glass-bg-strong: rgba(255, 252, 245, 0.74);
+  --glass-nav-bg: rgba(255, 252, 245, 0.60);
+  --glass-bg-dark: rgba(14, 48, 36, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-border-strong: rgba(255, 255, 255, 0.78);
+  --glass-border-dark: rgba(255, 255, 255, 0.16);
+  --glass-blur: 18px;
+  --glass-blur-strong: 22px;
+  --glass-shadow: 0 12px 36px -8px rgba(18, 63, 48, 0.12), 0 4px 12px -2px rgba(18, 63, 48, 0.06);
+  --glass-shadow-hover: 0 20px 48px -10px rgba(18, 63, 48, 0.18), 0 8px 20px -4px rgba(200, 102, 74, 0.10);
+  --glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.80), inset 0 -1px 0 0 rgba(18, 63, 48, 0.04);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark {
+  --surface-page: #0B1914;
+  --text-primary: #F2F4EF;
+  --text-secondary: #A9B8B0;
+  --text-accent-aa: #E58A6E;
+
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(18, 42, 33, 0.72);
+  --glass-nav-bg: rgba(13, 32, 25, 0.66);
+  --glass-bg-dark: rgba(9, 26, 20, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-strong: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.45), 0 4px 14px -2px rgba(0, 0, 0, 0.25);
+  --glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background-color 250ms ease, color 250ms ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: #123F30;
+    color: #D9A05B;
+  }
+
+  :focus-visible {
+    outline: 2px solid #D9A05B;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(18, 63, 48, 0.25);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(217, 160, 91, 0.28);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(18, 63, 48, 0.45);
+  background-clip: content-box;
+}
+
+/* Semantic theme helpers */
+.text-theme-primary { color: var(--text-primary); }
+.text-theme-secondary { color: var(--text-secondary); }
+.text-theme-accent { color: var(--text-accent-aa); }
+
+/* --- Glass Surface Utilities --- */
+.glass {
+  background: var(--glass-bg);
