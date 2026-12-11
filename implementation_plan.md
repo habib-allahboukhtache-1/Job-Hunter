@@ -25,3 +25,30 @@ We will add the following 9 sources to the `Source` table with their exact mappi
 7. **WeWorkRemotely** (`https://weworkremotely.com/categories/remote-programming-jobs.rss`)
 8. **JustRemote** (`https://justremote.co/remote-jobs.rss`)
    - Both use the generic RSS collector which handles standard `rss-parser` keys.
+
+### 2. Collector Updates (`backend/src/collectors/`)
+
+#### [MODIFY] `backend/src/collectors/ApiCollector.js`
+- Add logic to handle the RemoteOK edge case where `payload[0]` is a metadata object (`if (payload[0].legal) payload.shift();`).
+- Ensure nested paths for the data array are handled dynamically (e.g., Arbeitnow puts jobs in `res.data.data`, others in `res.data.jobs`).
+
+#### [NEW] `backend/src/collectors/HackerNewsCollector.js`
+- Implement a custom `fetch()` method.
+- **Step 1:** Query the Algolia API to find the most recent "Who is Hiring" thread ID:
+  `https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&query=Who%20is%20Hiring`
+- **Step 2:** Query the Algolia API for comments inside that specific story:
+  `https://hn.algolia.com/api/v1/search?tags=comment,story_{STORY_ID}&hitsPerPage=100`
+- **Step 3:** Normalize each comment into a `RawJob` shape, mapping the comment text to the `description` and extracting the company/title using a basic regex heuristic since HN comments are unstructured text.
+
+#### [MODIFY] `backend/src/collectors/index.js`
+- Register `HackerNewsCollector` in the `collectorRegistry` under the `hackernews` type.
+
+## Verification Plan
+
+### Automated Tests
+1. Seed all 9 sources into the Postgres database.
+2. Trigger the pipeline via the `POST /api/worker/run` endpoint (or a manual node script).
+3. Confirm the console logs show `RawJob` counts successfully retrieved from all 9 sources without crashing.
+4. Verify the normalizer correctly maps the mismatched JSON keys into the unified `Job` schema.
+5. Verify the deduplication engine merges overlapping postings (e.g., if Jobicy and Arbeitnow post the exact same job).
+6. Ensure the jobs show up on the frontend Dashboard with extracted technologies.
