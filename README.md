@@ -91,3 +91,34 @@ job-hunter/
 Copy `.env.example` to `.env.local` at the project root (and configure `frontend/.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`):
 ```bash
 cp .env.example .env.local
+```
+
+### 2. Install & Run Backend
+```bash
+cd backend
+npm install
+npx prisma generate
+npm run dev
+```
+The API server starts on `http://localhost:4000`.
+
+### 3. Install & Run Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open the Vite URL printed in your terminal (default `http://localhost:5173`).
+
+### 4. (Optional) Run Cron Worker Locally
+```bash
+cd backend
+npm run worker
+```
+
+### 5. Run Tests & Production Build
+```bash
+# Backend unit & integration tests
+cd backend && npm test
+
+# Frontend lint & production build
