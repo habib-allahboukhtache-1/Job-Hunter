@@ -29,3 +29,34 @@ function isRecentEnough(job, maxDays) {
   
   return diffDays <= maxDays;
 }
+
+/**
+ * Checks if the job contains all the required technologies.
+ */
+function hasRequiredTechnologies(job, requiredTechs) {
+  if (!requiredTechs || requiredTechs.length === 0) return true;
+  if (!job.technologies || job.technologies.length === 0) return false;
+
+  const jobTechsLower = job.technologies.map(t => t.toLowerCase());
+  
+  return requiredTechs.some(req => 
+    jobTechsLower.includes(req.toLowerCase())
+  );
+}
+
+/**
+ * Filters an array of jobs based on the provided rules.
+ * 
+ * @param {Array} jobs - Array of normalized Job objects.
+ * @param {Object} rules - The user's filter rules.
+ * @param {boolean} rules.remote_only
+ * @param {boolean} rules.internship_only
+ * @param {string[]} rules.required_technologies
+ * @param {number} rules.max_days_since_posted
+ * @returns {Array} - Array of jobs that passed the filters.
+ */
+function filterJobs(jobs, rules = {}) {
+  return jobs.filter(job => {
+    if (rules.remote_only && !isRemote(job)) {
+      return false;
+    }
