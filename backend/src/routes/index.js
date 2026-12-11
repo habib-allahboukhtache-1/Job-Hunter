@@ -216,3 +216,112 @@ router.get('/digests', requireAuth, async (req, res) => {
       const jobs = await prisma.job.findMany({
         where: {
           id: { in: digest.job_ids }
+        }
+      });
+      
+      // We also need the match score for these jobs to display accurately.
+      // We can get this from UserJobStatus
+      const userJobStatuses = await prisma.userJobStatus.findMany({
+        where: {
+          user_id: req.user.id,
+          job_id: { in: digest.job_ids }
+        }
+      });
+      
+      const scoreMap = {};
+      userJobStatuses.forEach(s => { scoreMap[s.job_id] = s.match_score; });
+
+      const mappedJobs = jobs.map(j => ({
+        ...j,
+        match: scoreMap[j.id] || 0
+      }));
+
+      // Sort by match score desc
+      mappedJobs.sort((a, b) => b.match - a.match);
+
+      return {
+        id: digest.id,
+        date: digest.sent_at,
+        match_count: jobs.length,
+        jobs: mappedJobs
+      };
+    }));
+
+    res.json(digestsWithJobs);
+  } catch (error) {
+    console.error('[API] Error fetching digests:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ==========================================
+// USER PROFILE & FILTERS
+// ==========================================
+
+// GET /profile
+router.get('/profile', requireAuth, async (req, res) => {
+  try {
+    let profile = await prisma.userProfile.findUnique({
+      where: { id: req.user.id }
+    });
+    
+    // If user profile doesn't exist yet, we create a blank one for them
+    if (!profile) {
+      profile = await prisma.userProfile.create({
+        data: {
+          id: req.user.id,
+          role: 'user', // Default role
+          email: req.user.email || null // Extracted from Supabase JWT
+        }
+      });
+    }
+
+    res.json(profile);
+  } catch (error) {
+    console.error('[API] Error fetching profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PUT /profile (Upserts full profile, including filters)
+router.put('/profile', requireAuth, async (req, res) => {
+  try {
+    const { technologies, location_pref, experience_level, keywords, notifications_enabled } = req.body;
+    
+    // Ensure email is always up to date from the JWT session per user request
+    const email = req.user.email || null;
+
+    const profile = await prisma.userProfile.upsert({
+      where: { id: req.user.id },
+      update: {
+        technologies: technologies || undefined,
+        location_pref: location_pref !== undefined ? location_pref : undefined,
+        experience_level: experience_level !== undefined ? experience_level : undefined,
+        keywords: keywords || undefined,
+        notifications_enabled: notifications_enabled !== undefined ? notifications_enabled : undefined,
+        email: email
+      },
+      create: {
+        id: req.user.id,
+        role: 'user',
+        email: email,
+        technologies: technologies || [],
+        location_pref: location_pref || null,
+        experience_level: experience_level || null,
+        keywords: keywords || [],
+        notifications_enabled: notifications_enabled !== undefined ? notifications_enabled : true,
+      }
+    });
+
+    // Trigger instant matching in the background so the user doesn't have to wait 6 hours
+    const { matchUserWithExistingJobs } = require('../scheduler/matcher');
+    matchUserWithExistingJobs(req.user.id).catch(err => console.error(err));
+
+    res.json(profile);
+  } catch (error) {
+    console.error('[API] Error updating profile:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /filters (Alias for profile fetching specific filter fields)
