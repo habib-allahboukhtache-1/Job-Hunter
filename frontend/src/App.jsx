@@ -60,3 +60,64 @@ function RouteFallback() {
 }
 
 function AnimatedRoutes() {
+  const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+
+  const routes = (
+    <Suspense fallback={<RouteFallback />}>
+      <Routes location={location}>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<LoginSignup />} />
+
+        {/* Protected Routes */}
+        <Route element={<AuthRoute />}>
+          <Route path="/profile-setup" element={<ProfileSetup />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/opportunity/:id" element={<OpportunityDetail />} />
+          <Route path="/filters" element={<FiltersSettings />} />
+          <Route path="/settings" element={<AccountSettings />} />
+          <Route path="/notifications" element={<Notifications />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+
+  if (prefersReducedMotion) {
+    return routes;
+  }
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <m.div
+        key={location.pathname}
+        initial={pageTransition.initial}
+        animate={pageTransition.animate}
+        exit={pageTransition.exit}
+      >
+        {routes}
+      </m.div>
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <ToastProvider>
+          <LazyMotion features={domAnimation}>
+            <AuthProvider>
+              <Router>
+                <AnimatedBackground />
+                <CursorGlow />
+                <AnimatedRoutes />
+              </Router>
+            </AuthProvider>
+          </LazyMotion>
+        </ToastProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;
