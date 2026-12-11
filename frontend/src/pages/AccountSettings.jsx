@@ -64,3 +64,69 @@ export default function AccountSettings() {
     onError: () => {
       showToast({ type: 'error', message: 'Could not update settings.' });
     },
+  });
+
+  const handleToggleEmailNotifs = (checked) => {
+    setEmailNotifs(checked);
+    mutation.mutate({ notifications_enabled: checked });
+  };
+
+  const handleToggleDigest = (checked) => {
+    setDigestEmails(checked);
+    showToast({ type: 'info', message: `Digest emails ${checked ? 'enabled' : 'paused'}.` });
+  };
+
+  return (
+    <AppShell title="Account Settings" maxWidth="max-w-4xl">
+      <GlassCard variant="strong" className="p-7 md:p-11">
+        <section className="mb-10">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-brand-green/12 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-brand-green dark:text-brand-gold" />
+            </div>
+            <h2 className="text-2xl font-bold font-heading text-theme-primary">
+              Notifications
+            </h2>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
+            <div className="glass rounded-full p-1.5 flex flex-wrap max-w-fit gap-1">
+              {['Instant Alerts', 'Daily Digest', 'Weekly Summary'].map((option) => {
+                const active = frequency === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setFrequency(option)}
+                    className={`relative px-4 py-2 rounded-full text-sm font-semibold transition-colors z-10 cursor-pointer ${
+                      active ? 'text-white' : 'text-theme-secondary hover:text-theme-primary'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="settings-freq-pill"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 rounded-full bg-gradient-to-br from-brand-orange to-brand-orange-hover shadow-sm -z-10"
+                      />
+                    )}
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col gap-6 md:min-w-[320px]">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="text-theme-primary font-semibold text-base md:text-lg">
+                    Email Notifications
+                  </h3>
+                  <p className="text-theme-secondary text-sm leading-snug mt-1 max-w-[230px]">
+                    Receive new opportunity matches and rank updates via email
+                  </p>
+                </div>
+                <Toggle checked={emailNotifs} onChange={handleToggleEmailNotifs} />
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <div>
