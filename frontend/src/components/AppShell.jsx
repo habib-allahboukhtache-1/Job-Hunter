@@ -55,3 +55,60 @@ export default function AppShell({ children, title, maxWidth = 'max-w-6xl', onSc
       {/* Floating True Glass Topbar */}
       <header className="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-3.5">
         <div
+          className={`mx-auto ${maxWidth} glass-nav rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3`}
+        >
+          <Link to="/dashboard" className="flex items-center gap-2.5 group shrink-0">
+            <div className="relative w-8 h-8 rounded-xl bg-brand-green/12 flex items-center justify-center group-hover:bg-brand-green/18 transition-colors">
+              <Compass className="w-5 h-5 text-brand-green dark:text-brand-gold" strokeWidth={2.5} />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brand-orange rounded-full ring-2 ring-white" />
+            </div>
+            <span className="font-heading font-bold text-base sm:text-lg tracking-tight text-theme-primary">
+              Job Hunter
+            </span>
+          </Link>
+
+          {/* Desktop Navigation Pills */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-1 bg-white/35 dark:bg-white/5 rounded-full p-1 border border-white/50 dark:border-white/10"
+          >
+            {NAV_ITEMS.map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`relative px-4 py-1.5 rounded-full text-xs lg:text-sm font-semibold transition-colors z-10 ${
+                    active ? 'text-white' : 'text-theme-secondary hover:text-theme-primary'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="app-nav-pill"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-full bg-gradient-to-br from-brand-green to-[#0D2E23] shadow-sm -z-10"
+                    />
+                  )}
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls: Cmd+K, ThemeToggle, Profile */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="hidden sm:inline-flex items-center gap-1.5 glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer"
+            >
+              <Command className="w-3.5 h-3.5" />
+              <span>K</span>
+            </button>
+
+            <ThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
