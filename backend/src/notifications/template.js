@@ -38,3 +38,22 @@ function generateDigestEmail(jobs) {
             <h1 style="color: #111827; margin: 0; font-size: 24px;">🔥 ${jobs.length} new opportunities</h1>
             <p style="color: #6b7280; margin-top: 8px;">We found these highly ranked matches based on your profile.</p>
           </div>
+          
+          ${jobListHtml}
+          
+          <div style="text-align: center; margin-top: 32px;">
+            <a href="https://opportunity-hunter.app" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; display: inline-block;">View all matches</a>
+            
+            <p style="margin-top: 24px; font-size: 12px; color: #9ca3af;">
+              You received this because you have notifications enabled in Opportunity Hunter.<br>
+              To stop receiving these, <a href="https://opportunity-hunter.app/settings" style="color: #6b7280;">update your settings</a>.
+            </p>
+          </div>
+          
+        </div>
+      </body>
+    </html>
+  `;
+}
+
+module.exports = { generateDigestEmail };
