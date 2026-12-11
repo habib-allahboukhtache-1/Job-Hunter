@@ -47,3 +47,28 @@ function scoreJob(job, userProfile) {
       score += config.INTERNSHIP_MATCH_WEIGHT;
     }
   }
+
+  // 4. Evaluate Remote Match
+  const wantsRemote = (userProfile.location_pref || '').toLowerCase() === 'remote';
+  if (wantsRemote) {
+    maxPossibleScore += config.REMOTE_MATCH_WEIGHT;
+    if (isRemote(job)) {
+      score += config.REMOTE_MATCH_WEIGHT;
+    }
+  }
+
+  // Handle case where user profile is completely empty (no preferences)
+  if (maxPossibleScore === 0) {
+    // If the user has strictly no preferences, any job is theoretically a "100%" match
+    // or arguably a 0%. For discovery platforms, 100% is usually a better default to not hide things.
+    return 100;
+  }
+
+  // Normalize to 0-100%
+  const normalizedScore = Math.round((score / maxPossibleScore) * 100);
+  
+  // Cap at 100% just in case
+  return Math.min(normalizedScore, 100);
+}
+
+module.exports = { scoreJob };
