@@ -33,3 +33,37 @@ async function main() {
         mapping: {
           title: 'title',
           company: 'company',
+          location: 'location',
+          description: 'description',
+          url: 'url',
+          date_posted: 'created_at',
+        },
+      },
+      active: true,
+    },
+  });
+  console.log(`Created Source: ${apiSource.name}`);
+
+  // 3. Create a fake User Profile
+  const userProfile = await prisma.userProfile.create({
+    data: {
+      role: 'Software Engineer',
+      technologies: ['React', 'Node.js', 'PostgreSQL'],
+      location_pref: 'Remote',
+      experience_level: 'Mid-Level',
+      keywords: ['frontend', 'fullstack'],
+    },
+  });
+  console.log(`Created UserProfile: ${userProfile.role}`);
+
+  console.log('Seeding finished.');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
