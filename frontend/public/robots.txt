@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /profile-setup
+Disallow: /filters
+Disallow: /settings
+Disallow: /notifications
+Disallow: /opportunity/
+
+Sitemap: https://opportunity-hunter.vercel.app/sitemap.xml
