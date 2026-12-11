@@ -325,3 +325,110 @@ router.put('/profile', requireAuth, async (req, res) => {
 });
 
 // GET /filters (Alias for profile fetching specific filter fields)
+router.get('/filters', requireAuth, async (req, res) => {
+  try {
+    const profile = await prisma.userProfile.findUnique({
+      where: { id: req.user.id }
+    });
+    
+    if (!profile) {
+      return res.status(404).json({ error: 'Profile not found' });
+    }
+
+    res.json({
+      technologies: profile.technologies,
+      location_pref: profile.location_pref,
+      experience_level: profile.experience_level,
+      keywords: profile.keywords,
+      notifications_enabled: profile.notifications_enabled
+    });
+  } catch (error) {
+    console.error('[API] Error fetching filters:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PUT /filters (Alias for specific profile updates)
+router.put('/filters', requireAuth, async (req, res) => {
+  try {
+    // Only extract the filter fields
+    const { technologies, location_pref, experience_level, keywords, notifications_enabled } = req.body;
+    
+    const profile = await prisma.userProfile.update({
+      where: { id: req.user.id },
+      data: {
+        technologies: technologies !== undefined ? technologies : undefined,
+        location_pref: location_pref !== undefined ? location_pref : undefined,
+        experience_level: experience_level !== undefined ? experience_level : undefined,
+        keywords: keywords !== undefined ? keywords : undefined,
+        notifications_enabled: notifications_enabled !== undefined ? notifications_enabled : undefined,
+      }
+    });
+
+    res.json(profile);
+  } catch (error) {
+    console.error('[API] Error updating filters:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ==========================================
+// SOURCES (ADMIN ONLY)
+// ==========================================
+
+// GET /sources
+router.get('/sources', requireAuth, async (req, res) => {
+  try {
+    const sources = await prisma.source.findMany();
+    res.json(sources);
+  } catch (error) {
+    console.error('[API] Error fetching sources:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /sources (Admin only)
+router.post('/sources', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const { name, type, url, config, active } = req.body;
+
+    if (!name || !type || !url || !config) {
+      return res.status(400).json({ error: 'Missing required source fields' });
+    }
+
+    const source = await prisma.source.create({
+      data: { name, type, url, config, active }
+    });
+
+    res.status(201).json(source);
+  } catch (error) {
+    console.error('[API] Error creating source:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PATCH /sources/:id (Admin only)
+router.patch('/sources/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, type, url, config, active } = req.body;
+
+    const source = await prisma.source.update({
+      where: { id },
+      data: {
+        name: name !== undefined ? name : undefined,
+        type: type !== undefined ? type : undefined,
+        url: url !== undefined ? url : undefined,
+        config: config !== undefined ? config : undefined,
+        active: active !== undefined ? active : undefined,
+      }
+    });
+
+    res.json(source);
+  } catch (error) {
+    console.error('[API] Error updating source:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+module.exports = router;
