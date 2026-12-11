@@ -121,3 +121,126 @@ export default function ProfileSetup() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-brand-green dark:text-brand-gold mb-2 ml-1">
+                  Experience Level
+                </label>
+                <select
+                  value={experienceLevel}
+                  onChange={(e) => setExperienceLevel(e.target.value)}
+                  className="w-full px-4 py-3.5 rounded-2xl glass text-sm font-medium text-theme-primary outline-none focus:ring-2 focus:ring-brand-green/40"
+                >
+                  <option value="Internship">Internship</option>
+                  <option value="Junior">Junior (0-2 years)</option>
+                  <option value="Mid-Level">Mid-Level (3-5 years)</option>
+                  <option value="Senior">Senior (5+ years)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-10 flex justify-end">
+              <GlassButton
+                variant="primary"
+                onClick={() => setCurrentStep(2)}
+                className="px-8 py-3.5 rounded-full w-full sm:w-auto"
+              >
+                Next: Tech Stack
+              </GlassButton>
+            </div>
+          </motion.div>
+        );
+      case 2:
+        return (
+          <motion.div
+            key="step-2"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+          >
+            <div className="text-center mb-8">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mb-2 text-theme-primary">
+                Select Your Key Technologies
+              </h2>
+              <p className="text-theme-secondary text-sm max-w-sm mx-auto leading-relaxed">
+                Tell us about your primary tools and frameworks. This helps us prioritize the most relevant opportunities.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 justify-center mb-6">
+              {Array.from(new Set([...POPULAR_TECHS, ...technologies])).map((tech) => {
+                const isSelected = technologies.includes(tech);
+                return (
+                  <motion.button
+                    key={tech}
+                    type="button"
+                    whileTap={!prefersReducedMotion ? { scale: 0.95 } : undefined}
+                    onClick={() => toggleTech(tech)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all border cursor-pointer ${
+                      isSelected
+                        ? 'bg-gradient-to-br from-brand-green to-[#0D2E23] text-white border-brand-green shadow-md'
+                        : 'glass-pill text-theme-primary hover:bg-white/80 dark:hover:bg-white/15'
+                    }`}
+                  >
+                    {tech} {isSelected && <Check className="w-3.5 h-3.5 text-brand-gold" strokeWidth={3} />}
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            <div className="mb-10">
+              <GlassInput
+                id="other-tech"
+                type="text"
+                icon={Plus}
+                value={otherTech}
+                onChange={(e) => setOtherTech(e.target.value)}
+                onKeyDown={handleAddOtherTech}
+                placeholder="Other tags (press Enter to add)"
+              />
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="text-theme-accent font-semibold underline-offset-4 hover:underline transition-all text-sm sm:text-base cursor-pointer"
+              >
+                Previous: Define Your Role
+              </button>
+              <GlassButton
+                variant="primary"
+                onClick={() => setCurrentStep(3)}
+                className="px-8 py-3.5 rounded-full w-full sm:w-auto"
+              >
+                Next: Location & Keywords
+              </GlassButton>
+            </div>
+          </motion.div>
+        );
+      case 3:
+        return (
+          <motion.div
+            key="step-3"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+          >
+            <div className="text-center mb-8">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mb-2 text-theme-primary">
+                Preferences & Keywords
+              </h2>
+              <p className="text-theme-secondary text-sm">Fine-tune your matching algorithm.</p>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-green dark:text-brand-gold mb-2 ml-1">
+                  <MapPin className="w-3.5 h-3.5" /> Location Preference
+                </label>
+                <select
+                  value={locationPref}
+                  onChange={(e) => setLocationPref(e.target.value)}
+                  className="w-full px-4 py-3.5 rounded-2xl glass text-sm font-medium text-theme-primary outline-none focus:ring-2 focus:ring-brand-green/40"
+                >
+                  <option value="">Anywhere</option>
+                  <option value="Remote">Remote Only</option>
