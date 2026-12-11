@@ -68,3 +68,73 @@ export default function Notifications() {
       <GlassCard variant="strong" className="p-5 md:p-6 mb-7">
         <h1 className="text-xl md:text-2xl font-extrabold font-heading text-brand-green uppercase tracking-wide">
           Your Recent Opportunities | Digest Feed
+        </h1>
+      </GlassCard>
+
+      {isLoading ? (
+        <div className="space-y-4">
+          <div className="h-24 rounded-3xl skeleton-shimmer" />
+          <div className="h-24 rounded-3xl skeleton-shimmer" />
+        </div>
+      ) : isError ? (
+        <GlassCard variant="strong" className="py-16 text-center px-6">
+          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-brand-text font-heading mb-2">
+            Error loading digests
+          </h2>
+          <p className="text-brand-gray">Please try again later.</p>
+        </GlassCard>
+      ) : digests.length === 0 ? (
+        <GlassCard variant="strong" className="py-16 text-center px-6">
+          <motion.div
+            animate={!prefersReducedMotion ? { y: [-4, 4, -4] } : undefined}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-16 h-16 rounded-2xl bg-brand-gold/15 border border-brand-gold/30 flex items-center justify-center mx-auto mb-5"
+          >
+            <Mail className="w-8 h-8 text-brand-gold" />
+          </motion.div>
+          <h2 className="text-2xl font-bold text-brand-text font-heading mb-2">
+            No Digests Yet
+          </h2>
+          <p className="text-brand-gray max-w-md mx-auto">
+            We haven't sent you any match digests yet. Check back after your next scheduled pipeline run!
+          </p>
+        </GlassCard>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {digests.map((digest) => (
+            <GlassCard
+              key={digest.id}
+              variant="strong"
+              className={`overflow-hidden transition-colors ${
+                digest.isExpanded ? 'border-brand-green/40' : ''
+              }`}
+            >
+              <button
+                type="button"
+                className="w-full flex items-center justify-between p-5 cursor-pointer hover:bg-white/45 transition-colors text-left"
+                onClick={() => toggleExpand(digest.id)}
+              >
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="min-w-[110px]">
+                    <h3 className="font-bold text-brand-text text-lg uppercase leading-tight">
+                      {digest.date_label}
+                    </h3>
+                    <p className="text-brand-gray text-xs sm:text-sm font-medium">
+                      {digest.date}
+                    </p>
+                  </div>
+
+                  <div className="hidden sm:flex items-center gap-3 flex-1 border-l border-brand-green/15 pl-4 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-brand-gold flex items-center justify-center shrink-0 shadow-sm">
+                      <Compass className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-brand-text font-medium text-sm truncate">
+                      {digest.summary}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  {!digest.isExpanded && (
+                    <span className="bg-brand-gold text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
