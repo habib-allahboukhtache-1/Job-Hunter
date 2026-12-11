@@ -30,3 +30,36 @@ export default function GlassButton({
     danger:
       'bg-red-500/12 text-red-700 border border-red-300/60 backdrop-blur-md hover:bg-red-500/20',
   };
+
+  const handleMouseMove = (e) => {
+    if (!magnetic || prefersReducedMotion || !btnRef.current) return;
+    const rect = btnRef.current.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+    mx.set(dx);
+    my.set(dy);
+  };
+
+  const handleMouseLeave = () => {
+    if (!magnetic) return;
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <motion.button
+      ref={btnRef}
+      type={type}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={magnetic && !prefersReducedMotion ? { x: springX, y: springY } : undefined}
+      whileHover={!prefersReducedMotion ? { y: -1.5 } : undefined}
+      whileTap={!prefersReducedMotion ? { scale: 0.97 } : undefined}
+      transition={SPRING_SNAPPY}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${variants[variant] || variants.primary} ${className}`}
+      {...props}
+    >
+      {children}
+    </motion.button>
+  );
+}
