@@ -60,3 +60,31 @@ function filterJobs(jobs, rules = {}) {
     if (rules.remote_only && !isRemote(job)) {
       return false;
     }
+
+    if (rules.internship_only && !isInternship(job)) {
+      return false;
+    }
+
+    if (rules.max_days_since_posted !== undefined && rules.max_days_since_posted !== null) {
+      if (!isRecentEnough(job, rules.max_days_since_posted)) {
+        return false;
+      }
+    }
+
+    if (rules.required_technologies && rules.required_technologies.length > 0) {
+      if (!hasRequiredTechnologies(job, rules.required_technologies)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+}
+
+module.exports = {
+  filterJobs,
+  isRemote,
+  isInternship,
+  isRecentEnough,
+  hasRequiredTechnologies
+};
