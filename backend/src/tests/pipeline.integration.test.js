@@ -122,3 +122,125 @@ describe('Full Pipeline Integration Test', () => {
             },
             {
               // Malformed job (missing required title/company based on typical mapping)
+              title: null,
+              description: 'This should not crash the normalizer'
+            }
+          ]
+        });
+      }
+      return Promise.reject(new Error('Not found'));
+    });
+
+    // Run Stage 1: Collect
+    await runCollectors();
+
+    // Assert RawJobs were created
+    const rawJobs = await prisma.rawJob.findMany();
+    // 4 payloads expected (2 from A, 2 from B)
+    expect(rawJobs.length).toBe(4);
+
+    // Run Stage 2: Normalize
+    await runNormalizer();
+    
+    // Assert Jobs were created
+    const initialJobs = await prisma.job.findMany();
+    // The malformed job might be skipped or saved with empty strings, 
+    // assuming it skips if critical fields are missing, let's see what happens.
+    // At minimum, we should have the 3 valid job structures saved.
+    
+    // Run Stage 3: Deduplicate
+    const dedupStart = Date.now();
+    const allJobs = await prisma.job.findMany();
+    const uniqueJobs = deduplicateJobs(allJobs);
+    
+    if (uniqueJobs.length < allJobs.length) {
+      await prisma.$transaction(async (tx) => {
+        const uniqueIds = uniqueJobs.map(j => j.id);
+        const toDelete = allJobs.filter(j => !uniqueIds.includes(j.id));
+        for (const dup of toDelete) {
+          await tx.userJobStatus.deleteMany({ where: { job_id: dup.id } });
+          await tx.job.delete({ where: { id: dup.id } });
+        }
+        for (const uJob of uniqueJobs) {
+          await tx.job.update({
+            where: { id: uJob.id },
+            data: {
+              url: uJob.url,
+              technologies: uJob.technologies,
+              source: uJob.source,
+              description: uJob.description
+            }
+          });
+        }
+      });
+    }
+
+    const dedupedJobs = await prisma.job.findMany();
+    
+    // We expect the duplicate 'Senior Node Developer' at BackendCo to be merged.
+    // So there should be NO duplicates.
+    const titles = dedupedJobs.map(j => j.title);
+    const uniqueTitles = new Set(titles);
+    expect(titles.length).toBe(uniqueTitles.size); 
+    
+    // Verify malformed job handling
+    const malformedExists = dedupedJobs.some(j => !j.title || !j.company);
+    expect(malformedExists).toBe(false); // Normalizer should reject or we expect it to.
+
+    // Run Stage 4 & 5: Filter and Rank
+    const finalJobs = await prisma.job.findMany();
+    let newMatchesCount = 0;
+    
+    const rules = {
+      remote_only: true, // User pref is 'Remote'
+      internship_only: false,
+      required_technologies: [], // Empty so it doesn't strictly require 'React AND Node.js AND Python'
+      max_days_since_posted: 30
+    };
+
+    const matchedJobs = filterJobs(finalJobs, rules);
+    
+    for (const job of matchedJobs) {
+      const score = scoreJob(job, mockUser);
+      if (score >= 0) {
+        await prisma.userJobStatus.upsert({
+          where: {
+            user_id_job_id: { user_id: mockUser.id, job_id: job.id }
+          },
+          update: { match_score: score },
+          create: {
+            user_id: mockUser.id,
+            job_id: job.id,
+            status: 'new',
+            stage: 'found',
+            match_score: score
+          }
+        });
+        newMatchesCount++;
+      }
+    }
+
+    // Assert UserJobStatus
+    const userStatuses = await prisma.userJobStatus.findMany({
+      where: { user_id: mockUser.id },
+      include: { job: true }
+    });
+
+    // Should have 2 matches (React Developer, Node Developer) 
+    // Both fit Remote and the tech stack.
+    expect(userStatuses.length).toBeGreaterThanOrEqual(2);
+    
+    // Verify duplicate job isn't inserted twice for the user
+    const jobIds = userStatuses.map(us => us.job_id);
+    const uniqueJobIds = new Set(jobIds);
+    expect(jobIds.length).toBe(uniqueJobIds.size);
+    
+    // Verify match scores are reasonable
+    for (const status of userStatuses) {
+      expect(status.match_score).toBeGreaterThanOrEqual(0);
+      expect(status.match_score).toBeLessThanOrEqual(100);
+      // Remote job + Tech match should yield high score
+      expect(status.match_score).toBeGreaterThan(20);
+    }
+  });
+});
