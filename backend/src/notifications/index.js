@@ -43,3 +43,48 @@ async function triggerNotifications(topN = 5) {
           orderBy: {
             match_score: 'desc'
           },
+          take: topN,
+          include: {
+            job: true // Bring in the actual job data
+          }
+        });
+
+        if (newMatches.length === 0) {
+          continue;
+        }
+
+        // 3. Prepare the data for the template
+        const templateJobs = newMatches.map(match => ({
+          title: match.job.title,
+          company: match.job.company,
+          match_score: match.match_score,
+          url: match.job.url.split(',')[0] // Use the first URL if merged
+        }));
+
+        const htmlBody = generateDigestEmail(templateJobs);
+
+        // 4. Send Email via Resend
+        console.log(`[Notifications] Sending digest to ${user.email} with ${templateJobs.length} jobs.`);
+        
+        // If Resend API Key is not set, just log it (local dev fallback)
+        if (!process.env.RESEND_API_KEY) {
+          console.log(`[Notifications] (Stub Mode) Email compiled successfully for ${user.email}`);
+        } else {
+          try {
+            const fromAddress = process.env.RESEND_FROM_EMAIL || 'Opportunity Hunter <onboarding@resend.dev>';
+            const { data, error } = await resend.emails.send({
+              from: fromAddress,
+              to: user.email,
+              subject: `🔥 ${templateJobs.length} new opportunities found for you`,
+              html: htmlBody
+            });
+
+            if (error) {
+              console.error(`[Notifications] Resend Error for ${user.email}:`, error);
+              console.error(`[Notifications] Skipping DB update for ${user.email} so jobs can be retried.`);
+              continue;
+            }
+          } catch (error) {
+            console.error(`[Notifications] Unexpected Error for ${user.email}:`, error);
+            console.error(`[Notifications] Skipping DB update for ${user.email} so jobs can be retried.`);
+            continue;
