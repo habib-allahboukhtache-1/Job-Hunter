@@ -88,3 +88,45 @@ async function triggerNotifications(topN = 5) {
             console.error(`[Notifications] Unexpected Error for ${user.email}:`, error);
             console.error(`[Notifications] Skipping DB update for ${user.email} so jobs can be retried.`);
             continue;
+          }
+        }
+        
+        emailsSent++;
+
+        const jobIds = newMatches.map(m => m.job_id);
+
+        // 5. Database Cleanup / History
+        await prisma.$transaction(async (tx) => {
+          // Create the historical DigestRun record
+          await tx.digestRun.create({
+            data: {
+              user_id: user.id,
+              job_ids: jobIds
+            }
+          });
+
+          // Mark the specific job matches as notified so they aren't sent again next run
+          await tx.userJobStatus.updateMany({
+            where: {
+              user_id: user.id,
+              job_id: { in: jobIds }
+            },
+            data: {
+              notified: true
+            }
+          });
+        });
+      } catch (err) {
+        console.error(`[Notifications] Unexpected error processing user ${user.id}:`, err);
+        // continue to next user
+      }
+    }
+
+    console.log(`[Notifications] Digest triggering complete. Sent ${emailsSent} emails.`);
+
+  } catch (error) {
+    console.error('[Notifications] Failed to process notifications:', error);
+  }
+}
+
+module.exports = { triggerNotifications };
