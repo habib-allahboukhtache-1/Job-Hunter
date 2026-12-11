@@ -23,3 +23,26 @@ apiClient.interceptors.request.use(
 );
 apiClient.interceptors.response.use(
   (response) => response,
+  async (error) => {
+    if (error.response && error.response.status === 401) {
+      // Token is invalid or expired, forcefully sign out
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        console.error('Failed to sign out gracefully, forcing local clear', e);
+      }
+      
+      // Clear Supabase local storage keys manually to prevent zombie sessions
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;
