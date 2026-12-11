@@ -330,3 +330,168 @@ export default function LoginSignup() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  error={capsLockOn}
+                  rightElement={
+                    <div className="flex items-center gap-1">
+                      {passwordValid && (
+                        <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                          <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="p-2 rounded-lg text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  }
+                />
+
+                {/* Password Strength Meter on Sign Up */}
+                {!isLogin && password.length > 0 && (
+                  <div className="mt-2.5 px-1">
+                    <div className="flex gap-1.5 h-1.5 mb-1">
+                      {[1, 2, 3, 4].map((level) => (
+                        <div
+                          key={level}
+                          className={`flex-1 rounded-full transition-colors ${
+                            strength.score >= level
+                              ? strength.color
+                              : 'bg-brand-green/12 dark:bg-white/12'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-[11px] font-semibold text-theme-secondary">
+                      Password strength: <span className="text-theme-primary">{strength.label}</span>
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between mt-2 px-1">
+                  {capsLockOn ? (
+                    <span className="text-red-600 dark:text-red-400 text-[11px] font-bold uppercase tracking-wider">
+                      Caps Lock On
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  {isLogin && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      className="text-xs font-semibold text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <GlassButton
+                type="submit"
+                variant="primary"
+                disabled={isLoading || isSuccess}
+                className="w-full py-3.5 rounded-2xl mt-2 text-base"
+              >
+                {isSuccess ? (
+                  <>
+                    <Check className="w-5 h-5" />
+                    <span>Success!</span>
+                  </>
+                ) : isLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>{isLogin ? 'Signing in...' : 'Creating account...'}</span>
+                  </>
+                ) : (
+                  <span>{isLogin ? 'Log In' : 'Sign Up'}</span>
+                )}
+              </GlassButton>
+            </form>
+
+            {/* Social Logins */}
+            <div className="mt-7">
+              <div className="relative flex items-center justify-center mb-5">
+                <div className="border-t border-brand-green/12 dark:border-white/12 w-full" />
+                <span className="px-3 text-xs font-semibold uppercase tracking-wider text-theme-secondary whitespace-nowrap">
+                  Or continue with
+                </span>
+                <div className="border-t border-brand-green/12 dark:border-white/12 w-full" />
+              </div>
+
+              <div className="flex justify-center gap-4">
+                <motion.button
+                  whileHover={!prefersReducedMotion ? { scale: 1.08, y: -2 } : undefined}
+                  whileTap={!prefersReducedMotion ? { scale: 0.95 } : undefined}
+                  onClick={() => handleOAuthLogin('google')}
+                  type="button"
+                  className="w-12 h-12 rounded-full glass-pill flex items-center justify-center hover:shadow-[0_10px_24px_-6px_rgba(18,63,48,0.22)] transition-shadow cursor-pointer"
+                  aria-label="Continue with Google"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                  </svg>
+                </motion.button>
+
+                <motion.button
+                  whileHover={!prefersReducedMotion ? { scale: 1.08, y: -2 } : undefined}
+                  whileTap={!prefersReducedMotion ? { scale: 0.95 } : undefined}
+                  onClick={() => handleOAuthLogin('linkedin')}
+                  type="button"
+                  className="w-12 h-12 rounded-full glass-pill flex items-center justify-center hover:shadow-[0_10px_24px_-6px_rgba(10,102,194,0.28)] transition-shadow cursor-pointer"
+                  aria-label="Continue with LinkedIn"
+                >
+                  <svg className="w-5 h-5 text-[#0A66C2]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                  </svg>
+                </motion.button>
+              </div>
+            </div>
+
+            {/* Footer Link */}
+            <div className="mt-7 text-center">
+              {isLogin ? (
+                <p className="text-sm font-medium text-theme-secondary">
+                  Don't have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLogin(false);
+                      setError('');
+                      setIsNetworkError(false);
+                    }}
+                    className="text-brand-green dark:text-brand-gold font-bold hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    Sign Up <ArrowRight className="w-3 h-3" />
+                  </button>
+                </p>
+              ) : (
+                <p className="text-sm font-medium text-theme-secondary">
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLogin(true);
+                      setError('');
+                      setIsNetworkError(false);
+                    }}
+                    className="text-brand-green dark:text-brand-gold font-bold hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    Log In <ArrowRight className="w-3 h-3" />
+                  </button>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
