@@ -550,3 +550,137 @@ export default function Dashboard() {
                               <>
                                 Hide preview <ChevronUp className="w-3.5 h-3.5" />
                               </>
+                            ) : (
+                              <>
+                                Quick preview <ChevronDown className="w-3.5 h-3.5" />
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex gap-2 w-full md:w-auto mt-2 md:mt-0 pt-4 md:pt-0 border-t border-brand-green/10 dark:border-white/10 md:border-none shrink-0">
+                        <GlassButton
+                          variant="ghost"
+                          onClick={() => handleAction(match, 'saved', 'Saved')}
+                          className="flex-1 md:flex-none px-3.5 py-2.5 text-sm"
+                        >
+                          <Bookmark className="w-4 h-4 text-brand-green dark:text-brand-gold" /> Save
+                        </GlassButton>
+                        <GlassButton
+                          variant="ghost"
+                          onClick={() => handleAction(match, 'ignored')}
+                          className="flex-1 md:flex-none px-3.5 py-2.5 text-sm"
+                        >
+                          <Ban className="w-4 h-4 text-theme-secondary" /> Ignore
+                        </GlassButton>
+                        <GlassButton
+                          variant={isApplied ? 'primary' : 'accent'}
+                          onClick={() => {
+                            window.open(job.url, '_blank');
+                            handleAction(match, 'applied', 'Applied');
+                          }}
+                          className="flex-1 md:flex-none px-4 py-2.5 text-sm"
+                        >
+                          {isApplied ? (
+                            <>
+                              <Check className="w-4 h-4" /> Applied
+                            </>
+                          ) : (
+                            <>
+                              <Rocket className="w-4 h-4" /> Apply
+                            </>
+                          )}
+                        </GlassButton>
+                      </div>
+                    </div>
+
+                    {/* Smooth Expand-on-Click Details */}
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 pt-4 border-t border-brand-green/10 dark:border-white/10 text-sm text-theme-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <p className="line-clamp-3 leading-relaxed">
+                              {job.description}
+                            </p>
+                            <Link
+                              to={`/opportunity/${match.job_id}`}
+                              className="inline-flex items-center gap-1.5 font-bold text-brand-green dark:text-brand-gold shrink-0 hover:underline"
+                            >
+                              Full details <ExternalLink className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </GlassCard>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        )}
+      </div>
+
+      {/* Keyboard Shortcuts Modal */}
+      <AnimatePresence>
+        {showShortcuts && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Keyboard shortcuts"
+          >
+            <div
+              onClick={() => setShowShortcuts(false)}
+              className="fixed inset-0 bg-black/35 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
+              className="relative z-10 w-full max-w-sm glass-strong rounded-3xl p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-heading font-bold text-lg text-theme-primary">
+                  Keyboard Shortcuts
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowShortcuts(false)}
+                  aria-label="Close shortcuts"
+                  className="p-1 rounded-lg text-theme-secondary hover:text-theme-primary cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-2.5 text-sm">
+                {[
+                  ['J / K', 'Move between cards'],
+                  ['S', 'Save focused job'],
+                  ['I', 'Ignore focused job'],
+                  ['A', 'Apply to focused job'],
+                  ['/', 'Focus search bar'],
+                  ['Cmd / Ctrl + K', 'Open command palette'],
+                ].map(([key, desc]) => (
+                  <div key={key} className="flex items-center justify-between">
+                    <span className="text-theme-secondary">{desc}</span>
+                    <kbd className="glass-pill px-2.5 py-0.5 rounded-lg text-xs font-bold text-theme-primary">
+                      {key}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </AppShell>
+  );
+}
