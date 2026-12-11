@@ -196,3 +196,201 @@ function HeroVisual() {
     if (prefersReducedMotion || !containerRef.current || rafRef.current) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
+    rafRef.current = requestAnimationFrame(() => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        mx.set((clientX - rect.left) / rect.width - 0.5);
+        my.set((clientY - rect.top) / rect.height - 0.5);
+      }
+      rafRef.current = null;
+    });
+  };
+
+  const handleMouseLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative w-full aspect-square max-w-md mx-auto lg:max-w-lg flex items-center justify-center"
+    >
+      {/* Animated Dashed Connecting Paths */}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full z-0 pointer-events-none"
+        viewBox="0 0 400 400"
+        fill="none"
+      >
+        <motion.path
+          d="M 70 110 C 150 40, 260 150, 330 65"
+          stroke="#C8664A"
+          strokeWidth="2.5"
+          strokeDasharray="7 7"
+          strokeLinecap="round"
+          initial={{ pathLength: prefersReducedMotion ? 1 : 0, opacity: 0.4 }}
+          animate={{ pathLength: 1, opacity: 0.75 }}
+          transition={{ duration: 1.4, ease: EASE_OUT_EXPO }}
+        />
+        <motion.path
+          d="M 75 305 C 165 250, 250 355, 330 265"
+          stroke="#123F30"
+          strokeWidth="2.5"
+          strokeDasharray="7 7"
+          strokeLinecap="round"
+          initial={{ pathLength: prefersReducedMotion ? 1 : 0, opacity: 0.4 }}
+          animate={{ pathLength: 1, opacity: 0.65 }}
+          transition={{ duration: 1.6, delay: 0.2, ease: EASE_OUT_EXPO }}
+        />
+      </svg>
+
+      {/* Back Depth Layer: Warm Terracotta & Gold Glass Tiles */}
+      <motion.div
+        style={!prefersReducedMotion ? { x: layer1X, y: layer1Y } : undefined}
+        animate={
+          !prefersReducedMotion
+            ? { y: [-6, 6, -6], rotate: [-5, -2, -5] }
+            : undefined
+        }
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -translate-x-20 -translate-y-20 w-36 h-36 rounded-3xl bg-gradient-to-br from-[#C8664A]/85 to-[#C8664A]/55 backdrop-blur-md border border-white/50 shadow-[0_20px_40px_-12px_rgba(200,102,74,0.4)] z-10"
+      />
+
+      <motion.div
+        style={!prefersReducedMotion ? { x: layer1X, y: layer1Y } : undefined}
+        animate={
+          !prefersReducedMotion
+            ? { y: [5, -5, 5], rotate: [10, 14, 10] }
+            : undefined
+        }
+        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute translate-x-24 -translate-y-24 w-28 h-28 rounded-3xl bg-gradient-to-br from-[#D9A05B]/85 to-[#D9A05B]/55 backdrop-blur-md border border-white/60 shadow-[0_18px_36px_-12px_rgba(217,160,91,0.4)] z-10"
+      />
+
+      {/* Mid Layer: Live-Feeling Frosted Top Match Card (Real Content) */}
+      <motion.div
+        style={!prefersReducedMotion ? { x: layer2X, y: layer2Y } : undefined}
+        animate={
+          !prefersReducedMotion
+            ? { y: [-5, 5, -5], rotate: [-1, 1.2, -1] }
+            : undefined
+        }
+        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="glass-strong relative z-20 w-72 sm:w-80 rounded-[26px] p-5"
+      >
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-green to-[#0D2E23] text-white flex items-center justify-center shadow-sm shrink-0">
+              <Briefcase className="w-5 h-5 text-brand-gold" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-theme-accent">
+                Top Match
+              </p>
+              <p className="text-sm font-bold text-theme-primary truncate">
+                Frontend Engineer
+              </p>
+              <p className="text-xs font-medium text-theme-secondary truncate">
+                Vercel Labs • 2h ago
+              </p>
+            </div>
+          </div>
+          <MatchRing score={96} size={60} strokeWidth={7} label="" />
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {['React', 'TypeScript', 'Next.js'].map((t) => (
+            <span
+              key={t}
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-green/10 dark:bg-white/10 text-theme-primary"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between pt-3 border-t border-brand-green/10 dark:border-white/10">
+          <span className="text-xs font-semibold text-theme-secondary flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-brand-orange" /> Remote (Global)
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-green dark:text-emerald-400">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Auto-ranked
+          </span>
+        </div>
+      </motion.div>
+
+      {/* Foreground Orbiting Glass Badges */}
+      <motion.div
+        style={!prefersReducedMotion ? { x: layer3X, y: layer3Y } : undefined}
+        animate={!prefersReducedMotion ? { y: [6, -6, 6] } : undefined}
+        transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+        className="glass-strong absolute top-5 left-2 sm:left-6 z-30 px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5"
+      >
+        <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center">
+          <Search className="w-4 h-4 text-brand-gold" />
+        </div>
+        <div className="text-left">
+          <p className="text-[11px] font-bold text-theme-primary">100+ Sources</p>
+          <p className="text-[10px] text-theme-secondary">Scanning 24/7</p>
+        </div>
+      </motion.div>
+
+      <motion.div
+        style={!prefersReducedMotion ? { x: layer3X, y: layer3Y } : undefined}
+        animate={!prefersReducedMotion ? { y: [-5, 5, -5] } : undefined}
+        transition={{ duration: 6.8, repeat: Infinity, ease: 'easeInOut' }}
+        className="glass-strong absolute top-4 right-2 sm:right-5 z-30 px-3.5 py-2 rounded-full flex items-center gap-2"
+      >
+        <Target className="w-4 h-4 text-brand-orange" />
+        <span className="text-xs font-bold text-theme-primary">Goal Matched</span>
+      </motion.div>
+
+      {/* Live "New match" Notification Pop-in (Pausable) */}
+      <AnimatePresence>
+        {showPop && (
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 8, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+            className="glass-dark absolute bottom-6 right-2 sm:right-6 z-30 px-4 py-2.5 rounded-2xl flex items-center gap-3 text-white shadow-xl"
+          >
+            <div className="w-8 h-8 rounded-lg bg-brand-orange/25 border border-brand-orange/50 flex items-center justify-center">
+              <Zap className="w-4 h-4 text-brand-gold" />
+            </div>
+            <div>
+              <p className="text-xs font-bold">New 94% match found</p>
+              <p className="text-[10px] text-white/75">Linear Dynamics • Just now</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLivePaused((p) => !p)}
+              aria-label={livePaused ? 'Resume live match preview' : 'Pause live match preview'}
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+            >
+              {livePaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function Landing() {
+  usePageMeta({
+    title: 'Job Hunter — Automated Job & Internship Discovery',
+    description:
+      'Stop checking 15 job boards daily. Job Hunter automatically discovers, deduplicates, and ranks job and internship opportunities across 100+ sources.',
+    robots: 'index, follow',
+  });
+
+  const prefersReducedMotion = useReducedMotion();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [testimonialIdx, setTestimonialIdx] = useState(0);
