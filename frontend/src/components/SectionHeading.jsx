@@ -16,3 +16,19 @@ export default function SectionHeading({
 
   return (
     <Reveal className={`flex flex-col max-w-3xl ${alignClasses} ${className}`}>
+      {eyebrow && (
+        <span className="glass-pill inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-brand-green mb-4">
+          {eyebrow}
+        </span>
+      )}
+      <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-brand-text leading-[1.12]">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-4 text-base md:text-lg text-brand-gray leading-relaxed max-w-2xl">
+          {subtitle}
+        </p>
+      )}
+    </Reveal>
+  );
+}
