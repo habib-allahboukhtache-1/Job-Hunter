@@ -29,3 +29,34 @@ Stop refreshing 15 job boards every day. **Job Hunter** runs an automated backgr
 ```mermaid
 flowchart LR
   S["Active Sources<br/>(API / RSS / HN)"] --> C["Collectors"]
+  C --> N["Normalizer &<br/>Tech Extractor"]
+  N --> D["Fuzzy<br/>Deduplicator"]
+  D --> F["Per-User Filter<br/>& Ranking Engine"]
+  F --> DB[("Supabase Postgres<br/>(Prisma + RLS)")]
+  DB --> E["Resend Email<br/>Digest"]
+  DB --> UI["React + Vite<br/>Dashboard"]
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | React 19, Vite 8, Tailwind CSS v4, Framer Motion (`LazyMotion`), TanStack React Query, Lucide Icons |
+| **Backend** | Node.js, Express 5, `node-cron`, `axios`, `rss-parser`, `string-similarity`, `express-rate-limit` |
+| **Database & Auth** | Supabase (Managed Postgres + Auth + RLS) via Prisma ORM |
+| **Notifications** | Resend (`RESEND_API_KEY`) |
+| **Testing & Lint** | Jest (backend dedup, filters, ranking, integration), Oxlint (frontend) |
+
+---
+
+## Project Structure
+
+```text
+job-hunter/
+├── backend/
+│   ├── prisma/              # Prisma schema, migrations, seed
+│   ├── src/
+│   │   ├── auth/            # Supabase JWT verification middleware
+│   │   ├── collectors/      # Pluggable API, RSS, HackerNews collectors
