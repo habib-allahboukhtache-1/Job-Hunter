@@ -76,3 +76,79 @@ async function runQA() {
         results.broken.push(`Admin: Non-admin rejection failed or returned ${e.response?.status}`);
       }
     }
+
+    // 4. Multi-user isolation & RLS
+    console.log('Testing Multi-user Isolation (API & RLS)...');
+    
+    // Seed a job and status for User A
+    const job = await prisma.job.create({
+      data: { title: 'QA Engineer', company: 'QA Corp', description: 'Test', url: 'http://test', source: 'test', raw_hash: `hash_${Date.now()}` }
+    });
+    await prisma.userJobStatus.create({
+      data: { user_id: uidA, job_id: job.id, status: 'new', stage: 'found' }
+    });
+
+    // Test API: User B tries to fetch User A's data (if API allowed passing user ID, but it uses req.user.id. Let's see if we can trick it)
+    // Actually the API uses req.user.id from JWT, so B can't request A's data through standard GET /jobs.
+    // Let's test RLS directly via Supabase JS client with User B's token.
+    const supabaseB = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: `Bearer ${tokenB}` } }
+    });
+
+    const { data: rlsData, error: rlsError } = await supabaseB
+      .from('UserJobStatus')
+      .select('*')
+      .eq('user_id', uidA);
+
+    if (rlsError) {
+      results.broken.push(`RLS: Failed to query UserJobStatus entirely: ${rlsError.message}`);
+    } else if (rlsData && rlsData.length > 0) {
+      results.broken.push(`RLS: User B was able to read User A's UserJobStatus row! (Length: ${rlsData.length})`);
+    } else {
+      results.verified.push('RLS: Postgres successfully blocked User B from reading User A\'s UserJobStatus');
+    }
+
+    // 5. Deduplication in practice
+    console.log('Testing Deduplication...');
+    // We can insert 2 raw jobs directly and run the dedup logic via API or directly.
+    const { deduplicateJobs } = require('./src/dedup/index');
+    const allJobsBefore = await prisma.job.findMany();
+    const raw1 = await prisma.job.create({ data: { title: 'Frontend Developer', company: 'Tech Inc', description: 'desc1', url: 'url1', source: 's1', raw_hash: `h1_${Date.now()}` }});
+    const raw2 = await prisma.job.create({ data: { title: 'Front End Developer', company: 'Tech Inc.', description: 'desc2', url: 'url2', source: 's2', raw_hash: `h2_${Date.now()}` }});
+    
+    // We must run dedup manually to see if it merges
+    const allJobsForDedup = [raw1, raw2];
+    const deduped = deduplicateJobs(allJobsForDedup);
+    if (deduped.length === 1) {
+      results.verified.push('Deduplication: Correctly merged "Frontend Developer at Tech Inc" and "Front End Developer at Tech Inc."');
+    } else {
+      results.broken.push(`Deduplication: Failed to merge similar jobs. Resulted in ${deduped.length} jobs.`);
+    }
+
+    // 6. Pipeline Resilience
+    console.log('Testing Pipeline Resilience...');
+    const { runCollectors } = require('./src/collectors/index');
+    // Seed a bad source
+    const badSource = await prisma.source.create({
+      data: { name: 'Bad Source', type: 'api', url: 'http://localhost:9999/doesnotexist', active: true, config: {} }
+    });
+    
+    try {
+      await runCollectors();
+      results.verified.push('Pipeline: Scheduler gracefully handled a malformed/broken source without crashing');
+    } catch (e) {
+      results.broken.push(`Pipeline: Scheduler crashed when hitting a broken feed: ${e.message}`);
+    } finally {
+      await prisma.source.delete({ where: { id: badSource.id } });
+    }
+
+  } catch (error) {
+    console.error('QA Script Error:', error);
+  } finally {
+    console.log('\n--- RESULTS ---');
+    console.log(JSON.stringify(results, null, 2));
+    process.exit(0);
+  }
+}
+
+runQA();
