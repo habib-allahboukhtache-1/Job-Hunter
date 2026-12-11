@@ -44,3 +44,47 @@ async function runCollectors() {
         
         console.log(`[CollectorRunner] Received ${rawJobs.length} items from ${source.name}. Saving to database...`);
         
+        // 3. Store raw results in raw_jobs table
+        if (rawJobs.length > 0) {
+          const recordsToInsert = rawJobs.map(job => ({
+            source_id: source.id,
+            payload: job.payload,
+          }));
+
+          const result = await prisma.rawJob.createMany({
+            data: recordsToInsert,
+            skipDuplicates: true
+          });
+
+          console.log(`[CollectorRunner] Successfully inserted ${result.count} raw jobs for ${source.name}.`);
+        }
+        
+        success = true; // Break out of retry loop
+      } catch (error) {
+        attempt++;
+        console.error(`[CollectorRunner] Error processing source ${source.name} (${source.id}) on attempt ${attempt}: ${error.message}`);
+        
+        if (attempt < maxRetries) {
+          const backoffDelay = Math.pow(3, attempt) * 1000; // 3s, 9s, 27s
+          console.log(`[CollectorRunner] Retrying ${source.name} in ${backoffDelay / 1000}s...`);
+          await new Promise(resolve => setTimeout(resolve, backoffDelay));
+        } else {
+          console.error(`[CollectorRunner] FAILED to process source ${source.name} (${source.id}) after ${maxRetries} attempts.`);
+        }
+      }
+    }
+  }
+
+  console.log('[CollectorRunner] Collection process finished.');
+}
+
+module.exports = { runCollectors };
+
+// Allow running standalone for testing
+if (require.main === module) {
+  runCollectors()
+    .catch(e => console.error(e))
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}
