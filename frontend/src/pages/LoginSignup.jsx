@@ -164,3 +164,169 @@ export default function LoginSignup() {
         setIsNetworkError(true);
         setError("Can't reach the server. Check your connection and try again.");
       } else {
+        setError(msg);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center py-12 px-4 relative">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeToggle />
+      </div>
+
+      {/* Header */}
+      <header className="mb-10 text-center">
+        <div className="inline-flex items-center gap-2.5 mb-3">
+          <div className="w-10 h-10 rounded-2xl glass-strong flex items-center justify-center">
+            <Compass className="w-6 h-6 text-brand-green dark:text-brand-gold" strokeWidth={2.4} />
+          </div>
+          <h1 className="font-heading font-extrabold text-3xl text-theme-primary">
+            Job Hunter
+          </h1>
+        </div>
+        <div>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-theme-secondary hover:text-theme-primary transition-colors text-sm font-semibold py-2 px-3"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home Page
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Glass Card */}
+      <main className="w-full max-w-[450px] relative">
+        {/* Glass Segmented Control */}
+        <div className="relative mx-auto -mb-6 w-68 z-20 glass-strong rounded-full p-1.5 flex items-center shadow-lg">
+          {[
+            { id: true, label: 'Log In' },
+            { id: false, label: 'Sign Up' },
+          ].map((tab) => {
+            const active = isLogin === tab.id;
+            return (
+              <button
+                key={tab.label}
+                type="button"
+                onClick={() => {
+                  setIsLogin(tab.id);
+                  setError('');
+                  setIsNetworkError(false);
+                }}
+                className={`relative flex-1 rounded-full py-2.5 text-sm font-bold transition-colors z-10 cursor-pointer ${
+                  active ? 'text-white' : 'text-theme-secondary hover:text-theme-primary'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="auth-tab-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full bg-gradient-to-br from-brand-green to-[#0D2E23] shadow-[0_6px_18px_-4px_rgba(18,63,48,0.45)] -z-10"
+                  />
+                )}
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Soft Animated Gradient Border Wrapper */}
+        <div className="conic-glow-border rounded-[28px] p-[1.5px] shadow-[0_24px_60px_-16px_rgba(18,63,48,0.25)]">
+          <div className="glass-strong rounded-[27px] p-7 sm:p-9 pt-12 relative z-10">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={isLogin ? 'login-header' : 'signup-header'}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                className="text-center mb-7"
+              >
+                <h2 className="font-heading font-extrabold text-2xl sm:text-3xl mb-1.5 text-theme-primary">
+                  {isLogin ? 'Welcome Back' : 'Create Account'}
+                </h2>
+                <p className="text-theme-secondary text-sm">
+                  {isLogin
+                    ? 'Access your personalized opportunity matching.'
+                    : 'Join to let the best opportunities find you.'}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Dismissible Glass Error Alert with Shake + Retry */}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -10, x: 0 }}
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 1, y: 0, x: [0, -6, 6, -4, 4, 0] }
+                  }
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+                  className="mb-6 bg-red-500/12 backdrop-blur-md border border-red-400/45 text-red-800 dark:text-red-200 px-4 py-3 rounded-2xl flex items-start gap-3 text-sm font-medium shadow-sm"
+                  role="alert"
+                >
+                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+                  <div className="flex-1">
+                    <p>{error}</p>
+                    {isNetworkError && (
+                      <button
+                        type="button"
+                        onClick={performAuth}
+                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition-colors cursor-pointer"
+                      >
+                        <RotateCw className="w-3 h-3" /> Retry
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setIsNetworkError(false);
+                    }}
+                    aria-label="Dismiss error"
+                    className="p-0.5 rounded-lg hover:bg-red-500/15 text-red-600 dark:text-red-400 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <GlassInput
+                id="auth-email"
+                type="email"
+                label="Email"
+                icon={Mail}
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@email.com"
+                autoComplete="email"
+                rightElement={
+                  emailValid ? (
+                    <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                    </span>
+                  ) : null
+                }
+              />
+
+              <div>
+                <GlassInput
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  label="Password"
+                  icon={Lock}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
