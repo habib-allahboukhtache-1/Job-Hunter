@@ -34,3 +34,38 @@ export const fetchDigests = async () => {
 
 // --- Profile API ---
 export const fetchProfile = async () => {
+  const { data } = await apiClient.get('/profile');
+  return data;
+};
+
+export const updateProfile = async (profileData) => {
+  const { data } = await apiClient.put('/profile', profileData);
+  return data;
+};
+
+// --- Filters API ---
+export const fetchFilters = async () => {
+  const { data } = await apiClient.get('/filters');
+  return data;
+};
+
+export const updateFilters = async (filterData) => {
+  const { data } = await apiClient.put('/filters', filterData);
+  return data;
+};
+
+// --- Sources API ---
+export const fetchSources = async () => {
+  const { data } = await apiClient.get('/sources');
+  return data;
+};
+
+export const triggerManualScan = async () => {
+  const { data } = await apiClient.post('/worker/scan');
+  return data;
+};
+
+export const updateSource = async ({ id, ...sourceData }) => {
+  const { data } = await apiClient.patch(`/sources/${id}`, sourceData);
+  return data;
+};
