@@ -234,3 +234,120 @@ html.dark .text-gradient-brand {
   position: relative;
   overflow: hidden;
 }
+.conic-glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, transparent 0%, #D9A05B 20%, #C8664A 40%, #1D7A56 60%, transparent 80%);
+  animation: border-spin 12s linear infinite;
+  z-index: 0;
+}
+
+/* --- Shimmer & Skeleton --- */
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.btn-shimmer:hover::after {
+  animation: shimmer-sweep 0.85s var(--ease-out-expo);
+}
+
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(18, 63, 48, 0.06) 25%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(18, 63, 48, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+html.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* --- Animated Background Blobs --- */
+@keyframes blob-drift-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, 8%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 4%, 0) scale(0.95); }
+}
+@keyframes blob-drift-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(-7%, -5%, 0) scale(1.06); }
+  66% { transform: translate3d(5%, -8%, 0) scale(0.94); }
+}
+@keyframes blob-drift-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(8%, -6%, 0) scale(1.1); }
+}
+.animate-blob-1 { animation: blob-drift-1 24s ease-in-out infinite; }
+.animate-blob-2 { animation: blob-drift-2 28s ease-in-out infinite; }
+.animate-blob-3 { animation: blob-drift-3 22s ease-in-out infinite; }
+
+/* --- Marquee with Edge Fade --- */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+.marquee-fade {
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+/* --- Responsive Blur Optimization for Mobile --- */
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 10px;
+    --glass-blur-strong: 14px;
+  }
+}
+
+/* --- Accessibility: Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-blob-1,
+  .animate-blob-2,
+  .animate-blob-3,
+  .animate-marquee,
+  .skeleton-shimmer,
+  .text-gradient-brand,
+  .conic-glow-border::before {
+    animation: none !important;
+  }
+  .btn-shimmer:hover::after {
+    animation: none !important;
+  }
+}
