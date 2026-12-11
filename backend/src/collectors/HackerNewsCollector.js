@@ -31,3 +31,35 @@ class HackerNewsCollector extends BaseCollector {
         // Basic heuristic: the first line usually contains the company and role
         // Format is often: "Company | Role | Location" or similar
         const firstLine = text.split(/<p>|\n/)[0].replace(/<[^>]*>?/gm, '').trim();
+        
+        let company = 'Unknown Company';
+        let title = 'Hacker News Opportunity';
+
+        if (firstLine.includes('|')) {
+            const parts = firstLine.split('|').map(p => p.trim());
+            company = parts[0] || company;
+            title = parts[1] || title;
+        } else {
+            // If no pipes, just use the first 50 chars as the title
+            title = firstLine.substring(0, 50);
+        }
+
+        return {
+          payload: {
+            hn_title: title,
+            hn_company: company,
+            hn_description: text,
+            hn_url: `https://news.ycombinator.com/item?id=${hit.objectID}`,
+            hn_date: hit.created_at
+          }
+        };
+      });
+
+    } catch (error) {
+      console.error(`[HackerNewsCollector] Error fetching Hacker News:`, error.message);
+      throw error;
+    }
+  }
+}
+
+module.exports = HackerNewsCollector;
