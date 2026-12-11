@@ -27,3 +27,30 @@ async function testRLS() {
   }
 
   // Test 2: Try to read UserProfiles (Should be blocked, only owner can read)
+  const { data: profiles, error: profileError } = await supabase.from('UserProfile').select('*').limit(1);
+  if (profileError) {
+    console.log('[RLS-Test] Reading UserProfiles blocked as expected:', profileError.message);
+  } else if (profiles.length === 0) {
+    console.log('[RLS-Test] Success: Reading UserProfiles returned 0 rows (RLS enforced).');
+  } else {
+    console.error('[RLS-Test] FAILURE: Unauthenticated user was able to read UserProfiles!');
+  }
+
+  // Test 3: Try to insert into UserJobStatus (Should be blocked)
+  const { error: insertError } = await supabase.from('UserJobStatus').insert({
+    user_id: 'fake-id',
+    job_id: 'fake-job-id',
+    status: 'saved',
+    stage: 'found'
+  });
+
+  if (insertError) {
+    console.log('[RLS-Test] Inserting UserJobStatus blocked as expected:', insertError.message);
+  } else {
+    console.error('[RLS-Test] FAILURE: Unauthenticated user was able to insert UserJobStatus!');
+  }
+
+  console.log('[RLS-Test] Verification complete.');
+}
+
+testRLS();
