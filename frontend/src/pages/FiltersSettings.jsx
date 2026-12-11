@@ -129,3 +129,136 @@ export default function FiltersSettings() {
     markDirty();
     setSources(sources.map((s) => (s.id === id ? { ...s, active: !s.active } : s)));
   };
+
+  const handleReset = () => {
+    setRemoteOnly(true);
+    setInternshipsOnly(false);
+    setTechnologies(['Python', 'React', 'AWS']);
+    setMaxDays('30');
+    setSources(INITIAL_SOURCES);
+    setIsDirty(false);
+  };
+
+  const handleSave = () => {
+    mutation.mutate({
+      remote_only: remoteOnly,
+      internship_only: internshipsOnly,
+      technologies,
+      max_days_since_posted: parseInt(maxDays, 10) || 30,
+    });
+  };
+
+  const isSaving = mutation.isPending;
+
+  if (loading) {
+    return (
+      <AppShell title="Filters & Sources Settings" maxWidth="max-w-5xl">
+        <GlassCard variant="strong" className="p-8 md:p-12">
+          <div className="space-y-4">
+            <div className="h-8 w-1/3 rounded-xl skeleton-shimmer" />
+            <div className="h-24 w-full rounded-2xl skeleton-shimmer" />
+            <div className="h-24 w-full rounded-2xl skeleton-shimmer" />
+          </div>
+        </GlassCard>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell title="Filters & Sources Settings" maxWidth="max-w-5xl">
+      <GlassCard variant="strong" className="p-7 md:p-11">
+        <div className="grid md:grid-cols-2 gap-10 md:gap-16">
+          {/* Left Column: Filter Rules */}
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand-orange/14 flex items-center justify-center">
+                <Settings className="w-5 h-5 text-brand-orange" />
+              </div>
+              <h2 className="text-xl font-bold font-heading uppercase tracking-wide text-theme-primary">
+                Filter Rules
+              </h2>
+            </div>
+
+            <div className="flex justify-between items-center border-b border-brand-green/10 dark:border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <Globe className="w-4 h-4 text-brand-green dark:text-brand-gold" />
+                <span className="text-theme-primary font-medium text-base md:text-lg">
+                  Remote opportunities only
+                </span>
+              </div>
+              <Toggle
+                checked={remoteOnly}
+                onChange={(v) => {
+                  setRemoteOnly(v);
+                  markDirty();
+                }}
+              />
+            </div>
+
+            <div className="flex justify-between items-center border-b border-brand-green/10 dark:border-white/10 pb-4">
+              <div className="flex items-center gap-3">
+                <GraduationCap className="w-4 h-4 text-brand-orange" />
+                <span className="text-theme-primary font-medium text-base md:text-lg">
+                  Internships only
+                </span>
+              </div>
+              <Toggle
+                checked={internshipsOnly}
+                onChange={(v) => {
+                  setInternshipsOnly(v);
+                  markDirty();
+                }}
+              />
+            </div>
+
+            <div>
+              <span className="text-theme-primary font-medium text-base md:text-lg block mb-3.5">
+                Required Technologies
+              </span>
+              <div className="flex flex-wrap gap-2.5">
+                <AnimatePresence>
+                  {Array.from(new Set([...COMMON_TECHS, ...technologies])).map((tech) => {
+                    const isSelected = technologies.includes(tech);
+                    return (
+                      <motion.button
+                        key={tech}
+                        type="button"
+                        layout
+                        whileTap={!prefersReducedMotion ? { scale: 0.94 } : undefined}
+                        onClick={() => toggleTech(tech)}
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all border cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-br from-brand-green to-[#0D2E23] text-white border-brand-green shadow-sm'
+                            : 'glass-pill text-theme-primary hover:bg-white/80 dark:hover:bg-white/15'
+                        }`}
+                      >
+                        <span>{tech}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-brand-gold" strokeWidth={3} />}
+                      </motion.button>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+              <div className="mt-3.5">
+                <GlassInput
+                  id="filter-other-tech"
+                  type="text"
+                  value={otherTech}
+                  onChange={(e) => setOtherTech(e.target.value)}
+                  onKeyDown={handleAddOtherTech}
+                  placeholder="Add custom tag..."
+                  rightElement={
+                    otherTech.trim() ? (
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-green/12 text-brand-green dark:text-brand-gold">
+                        Press Enter
+                      </span>
+                    ) : null
+                  }
+                />
+              </div>
+            </div>
+
+            {/* Days Slider + Number Input */}
+            <div className="pt-2 space-y-2.5">
+              <div className="flex justify-between items-center">
+                <span className="text-theme-primary font-medium text-base md:text-lg">
