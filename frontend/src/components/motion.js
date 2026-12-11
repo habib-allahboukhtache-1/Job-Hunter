@@ -42,3 +42,45 @@ export const stagger = {
     },
   }),
 };
+
+export const scaleIn = {
+  hidden: {
+    opacity: 0,
+    scale: 0.94,
+  },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.5,
+      delay,
+      ease: EASE_OUT_EXPO,
+    },
+  }),
+};
+
+export const floatLoop = (duration = 6, yOffset = 10, rotateOffset = 1.5) => ({
+  animate: {
+    y: [-yOffset / 2, yOffset / 2, -yOffset / 2],
+    rotate: [-rotateOffset, rotateOffset, -rotateOffset],
+    transition: {
+      duration,
+      repeat: Infinity,
+      ease: 'easeInOut',
+    },
+  },
+});
+
+export const pageTransition = {
+  initial: { opacity: 0, y: 10 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: EASE_OUT_EXPO },
+  },
+  exit: {
+    opacity: 0,
+    y: -8,
+    transition: { duration: 0.2, ease: EASE_OUT_EXPO },
+  },
+};
