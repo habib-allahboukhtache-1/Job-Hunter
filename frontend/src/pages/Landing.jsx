@@ -592,3 +592,201 @@ export default function Landing() {
             <HeroVisual />
           </div>
         </section>
+
+        {/* Trusted Sources Strip */}
+        <section aria-label="Trusted job sources" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+          <p className="text-center text-xs font-bold uppercase tracking-widest text-theme-secondary mb-5">
+            Aggregating real opportunities from trusted sources
+          </p>
+          <div className="marquee-fade overflow-hidden py-2">
+            <div
+              className={`flex items-center gap-6 w-max ${
+                prefersReducedMotion ? 'flex-wrap justify-center w-full' : 'animate-marquee'
+              }`}
+            >
+              {(prefersReducedMotion
+                ? TRUSTED_SOURCES
+                : [...TRUSTED_SOURCES, ...TRUSTED_SOURCES]
+              ).map((name, idx) => (
+                <span
+                  key={`${name}-${idx}`}
+                  className="glass-pill px-5 py-2 rounded-full text-xs sm:text-sm font-bold tracking-wide text-theme-secondary grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all"
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works Section */}
+        <section
+          id="features"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 relative"
+        >
+          <SectionHeading
+            eyebrow="Automated Pipeline"
+            title="How Job Hunter Works"
+            subtitle="Set your preferences once. Our collectors, deduplicator, and ranking engine do the daily heavy lifting."
+            className="mb-16"
+          />
+
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-24 left-[16%] right-[16%] h-[2px] z-0 overflow-hidden"
+            >
+              <motion.div
+                initial={{ scaleX: prefersReducedMotion ? 1 : 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={VIEWPORT_CONFIG}
+                transition={{ duration: 1.1, ease: EASE_OUT_EXPO }}
+                style={{ originX: 0 }}
+                className="w-full h-full bg-gradient-to-r from-brand-green/40 via-brand-orange/60 to-brand-gold/50"
+              />
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-7 relative z-10">
+              {/* Step 1 */}
+              <Reveal delay={0}>
+                <GlassCard tilt3d hoverLift className="p-7 md:p-8 h-full">
+                  <div className="flex gap-4 mb-7 h-24 items-center">
+                    <div className="w-18 h-18 bg-brand-green rounded-2xl flex items-center justify-center shrink-0 shadow-md">
+                      <User className="w-8 h-8 text-brand-gold" />
+                    </div>
+                    <div className="flex-1 rounded-xl border border-brand-orange/35 bg-white/45 dark:bg-white/5 h-full p-3 flex flex-col justify-center gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 bg-brand-green rounded-full shrink-0" />
+                        <span className="text-[11px] font-bold text-theme-primary truncate">
+                          React • Python • Remote
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full w-4/5 ml-6 skeleton-shimmer" />
+                    </div>
+                  </div>
+                  <p className="text-theme-accent font-bold text-xs tracking-widest uppercase mb-2">
+                    Step 01
+                  </p>
+                  <h3 className="text-2xl font-bold mb-3 text-theme-primary">
+                    Build Your Target Profile
+                  </h3>
+                  <p className="text-theme-secondary leading-relaxed text-sm md:text-base">
+                    Tell us your skills, preferred roles, industry, and ideal company culture.
+                  </p>
+                </GlassCard>
+              </Reveal>
+
+              {/* Step 2 */}
+              <Reveal delay={0.1}>
+                <GlassCard tilt3d hoverLift className="p-7 md:p-8 h-full">
+                  <div className="flex gap-4 mb-7 h-24 items-center justify-center relative">
+                    <div className="w-18 h-18 bg-brand-green rounded-2xl flex items-center justify-center z-10 shadow-md">
+                      <Radar className="w-8 h-8 text-brand-gold" />
+                    </div>
+                    {!prefersReducedMotion && (
+                      <>
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ scale: [0.85, 1.55], opacity: [0.5, 0] }}
+                          transition={{ duration: 6, repeat: Infinity, ease: 'easeOut' }}
+                          className="absolute w-20 h-20 rounded-full border-2 border-brand-orange/55"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ scale: [0.85, 1.55], opacity: [0.4, 0] }}
+                          transition={{ duration: 6, delay: 3, repeat: Infinity, ease: 'easeOut' }}
+                          className="absolute w-20 h-20 rounded-full border-2 border-brand-green/45"
+                        />
+                      </>
+                    )}
+                  </div>
+                  <p className="text-theme-accent font-bold text-xs tracking-widest uppercase mb-2">
+                    Step 02
+                  </p>
+                  <h3 className="text-2xl font-bold mb-3 text-theme-primary">
+                    Auto-Scan Across Sources
+                  </h3>
+                  <p className="text-theme-secondary leading-relaxed text-sm md:text-base">
+                    Our intelligent agents continuously monitor career pages, major boards, and niche sources 24/7.
+                  </p>
+                </GlassCard>
+              </Reveal>
+
+              {/* Step 3 */}
+              <Reveal delay={0.2}>
+                <GlassCard tilt3d hoverLift className="p-7 md:p-8 h-full">
+                  <div className="flex gap-4 mb-7 h-24 items-center">
+                    <div className="w-18 h-18 bg-brand-green rounded-2xl flex items-center justify-center shrink-0 shadow-md">
+                      <TrendingUp className="w-8 h-8 text-brand-gold" />
+                    </div>
+                    <div className="flex-1 h-full flex items-end gap-1.5 pt-3 px-2">
+                      {[
+                        { h: '34%', color: 'bg-brand-green/70', d: 0.05 },
+                        { h: '62%', color: 'bg-brand-green/85', d: 0.15 },
+                        { h: '88%', color: 'bg-brand-orange', d: 0.25 },
+                        { h: '100%', color: 'bg-brand-green', d: 0.35 },
+                      ].map((bar, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ scaleY: prefersReducedMotion ? 1 : 0 }}
+                          whileInView={{ scaleY: 1 }}
+                          viewport={VIEWPORT_CONFIG}
+                          transition={{ duration: 0.65, delay: bar.d, ease: EASE_OUT_EXPO }}
+                          style={{ height: bar.h, originY: 1 }}
+                          className={`w-full rounded-t-md ${bar.color}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-theme-accent font-bold text-xs tracking-widest uppercase mb-2">
+                    Step 03
+                  </p>
+                  <h3 className="text-2xl font-bold mb-3 text-theme-primary">
+                    Get Ranked Matches
+                  </h3>
+                  <p className="text-theme-secondary leading-relaxed text-sm md:text-base">
+                    Receive a curated feed of openings, each with a calculated match score based on your profile and criteria.
+                  </p>
+                </GlassCard>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        {/* Bento-Grid Features Section */}
+        <section id="bento" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+          <SectionHeading
+            eyebrow="Built for Focus"
+            title="Everything You Need to Land Faster"
+            subtitle="A calm, glassmorphic workspace engineered around signal over noise."
+            className="mb-14"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
+            <Reveal className="md:col-span-3">
+              <GlassCard hoverLift className="p-6 md:p-7 h-full flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-4 mb-5">
+                  <div className="w-11 h-11 rounded-2xl bg-brand-green/12 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-brand-green dark:text-brand-gold" />
+                  </div>
+                  <MatchRing score={95} size={58} strokeWidth={7} label="" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-theme-primary mb-1.5">Smart Ranking</h3>
+                  <p className="text-sm text-theme-secondary">
+                    Weighted scoring ranks every role from 0–100% using your stack, keywords, and location rules.
+                  </p>
+                </div>
+              </GlassCard>
+            </Reveal>
+
+            <Reveal delay={0.06} className="md:col-span-3">
+              <GlassCard hoverLift className="p-6 md:p-7 h-full flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-11 h-11 rounded-2xl bg-brand-orange/14 flex items-center justify-center">
+                    <Mail className="w-5 h-5 text-brand-orange" />
+                  </div>
+                  <span className="glass-pill px-3 py-1 rounded-full text-xs font-bold text-theme-primary">
+                    Every 6h Digest
+                  </span>
+                </div>
