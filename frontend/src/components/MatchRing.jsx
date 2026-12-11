@@ -37,3 +37,42 @@ export default function MatchRing({
       const progress = Math.min(1, elapsed / duration);
       const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
       setDisplayScore(Math.round(eased * clampedScore));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [clampedScore, isInView, prefersReducedMotion]);
+
+  const shownScore = prefersReducedMotion ? clampedScore : displayScore;
+
+  const ringColor =
+    clampedScore >= 90
+      ? '#1D7A56'
+      : clampedScore >= 70
+        ? '#D9A05B'
+        : '#C8664A';
+
+  const scoreTextClass =
+    size <= 64
+      ? 'text-xs'
+      : size <= 80
+        ? 'text-sm md:text-base'
+        : size <= 96
+          ? 'text-base md:text-lg'
+          : 'text-xl md:text-2xl';
+
+  return (
+    <div
+      ref={ref}
+      style={{ width: size, height: size }}
+      className={`relative shrink-0 flex items-center justify-center ${className}`}
+      aria-label={`${clampedScore}% Match`}
+    >
+      <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
