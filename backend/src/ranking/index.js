@@ -23,3 +23,27 @@ function scoreJob(job, userProfile) {
       if (jobTechs.includes(tech.toLowerCase())) {
         score += config.MATCHED_TECHNOLOGY_WEIGHT;
       }
+    }
+  }
+
+  // 2. Evaluate Keywords
+  const userKeywords = userProfile.keywords || [];
+  if (userKeywords.length > 0) {
+    maxPossibleScore += userKeywords.length * config.MATCHED_KEYWORD_WEIGHT;
+    
+    const jobText = `${job.title || ''} ${job.description || ''}`.toLowerCase();
+    for (const keyword of userKeywords) {
+      if (jobText.includes(keyword.toLowerCase())) {
+        score += config.MATCHED_KEYWORD_WEIGHT;
+      }
+    }
+  }
+
+  // 3. Evaluate Internship Match
+  const wantsInternship = (userProfile.experience_level || '').toLowerCase().includes('intern');
+  if (wantsInternship) {
+    maxPossibleScore += config.INTERNSHIP_MATCH_WEIGHT;
+    if (isInternship(job)) {
+      score += config.INTERNSHIP_MATCH_WEIGHT;
+    }
+  }
