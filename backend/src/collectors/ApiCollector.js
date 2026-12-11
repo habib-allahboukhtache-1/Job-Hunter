@@ -18,3 +18,22 @@ class ApiCollector extends BaseCollector {
         // Try to find an array in the object values
         const possibleArray = Object.values(data).find(val => Array.isArray(val));
         data = possibleArray || [data];
+      }
+
+      // Edge case for RemoteOK which places a metadata object at index 0
+      if (Array.isArray(data) && data.length > 0 && data[0].legal) {
+        data.shift();
+      }
+
+      // Map the generic JSON objects to RawJob payloads
+      return data.map(item => ({
+        payload: item
+      }));
+    } catch (error) {
+      console.error(`[ApiCollector] Error fetching API from ${this.source.url}:`, error.message);
+      throw error;
+    }
+  }
+}
+
+module.exports = ApiCollector;
