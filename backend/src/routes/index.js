@@ -107,3 +107,112 @@ router.get('/jobs/summary', requireAuth, async (req, res) => {
       }
     });
     
+    res.json(summary);
+  } catch (error) {
+    console.error('[API] Error fetching job summary:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /jobs?status=new|saved|applied|ignored|expired
+router.get('/jobs', requireAuth, async (req, res) => {
+  try {
+    const { status } = req.query;
+    if (!status) {
+      return res.status(400).json({ error: 'Status query parameter is required' });
+    }
+
+    let jobs = await prisma.userJobStatus.findMany({
+      where: {
+        user_id: req.user.id,
+        status: status
+      },
+      include: {
+        job: true
+      },
+      orderBy: {
+        match_score: 'desc'
+      }
+    });
+
+    if (jobs.length === 0 && status === 'new') {
+      const { matchUserWithExistingJobs } = require('../scheduler/matcher');
+      await matchUserWithExistingJobs(req.user.id);
+      
+      jobs = await prisma.userJobStatus.findMany({
+        where: {
+          user_id: req.user.id,
+          status: status
+        },
+        include: {
+          job: true
+        },
+        orderBy: {
+          match_score: 'desc'
+        }
+      });
+    }
+
+    res.json(jobs);
+  } catch (error) {
+    console.error('[API] Error fetching jobs:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PATCH /jobs/:id/status
+router.patch('/jobs/:job_id/status', requireAuth, async (req, res) => {
+  try {
+    const { job_id } = req.params;
+    const { status, stage } = req.body;
+
+    if (!status && !stage) {
+      return res.status(400).json({ error: 'Missing status or stage to update' });
+    }
+
+    const updateData = {};
+    if (status) updateData.status = status;
+    if (stage) updateData.stage = stage;
+
+    const updatedJob = await prisma.userJobStatus.update({
+      where: {
+        user_id_job_id: {
+          user_id: req.user.id,
+          job_id: job_id
+        }
+      },
+      data: updateData
+    });
+
+    res.json(updatedJob);
+  } catch (error) {
+    console.error('[API] Error updating job status:', error);
+    // Prisma throws P2025 if record not found
+    if (error.code === 'P2025') {
+      return res.status(404).json({ error: 'Job status not found for this user' });
+    }
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ==========================================
+// DIGESTS / NOTIFICATIONS
+// ==========================================
+
+// GET /digests
+router.get('/digests', requireAuth, async (req, res) => {
+  try {
+    const digests = await prisma.digestRun.findMany({
+      where: {
+        user_id: req.user.id
+      },
+      orderBy: {
+        sent_at: 'desc'
+      }
+    });
+
+    // For each digest, fetch the jobs
+    const digestsWithJobs = await Promise.all(digests.map(async (digest) => {
+      const jobs = await prisma.job.findMany({
+        where: {
+          id: { in: digest.job_ids }
