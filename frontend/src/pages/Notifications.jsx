@@ -138,3 +138,72 @@ export default function Notifications() {
                 <div className="flex items-center gap-3 shrink-0">
                   {!digest.isExpanded && (
                     <span className="bg-brand-gold text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+                      <Layers className="w-3 h-3" />
+                      {digest.match_count} Match{digest.match_count !== 1 && 'es'}
+                    </span>
+                  )}
+                  {digest.isExpanded ? (
+                    <ChevronUp className="w-5 h-5 text-brand-gray" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-brand-gray" />
+                  )}
+                </div>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {digest.isExpanded && (
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                    className="border-t border-brand-green/10 overflow-hidden"
+                  >
+                    {digest.jobs.map((job, jobIdx) => (
+                      <div
+                        key={job.id}
+                        className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                          jobIdx !== 0 ? 'border-t border-brand-green/10' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-4 flex-1">
+                          <MatchRing score={job.match} size={66} strokeWidth={7} />
+                          <div>
+                            <h4 className="font-bold text-brand-text text-lg leading-tight mb-1">
+                              {job.title}
+                            </h4>
+                            <p className="text-brand-gray text-sm font-medium">
+                              {job.company} | {job.location}
+                            </p>
+                          </div>
+                        </div>
+
+                        <GlassButton
+                          variant="primary"
+                          onClick={() => navigate(`/opportunity/${job.id}`)}
+                          className="px-4 py-2 text-sm shrink-0"
+                        >
+                          View Details
+                        </GlassButton>
+                      </div>
+                    ))}
+
+                    <div className="p-4 border-t border-brand-green/10 text-center bg-white/30">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/dashboard')}
+                        className="text-brand-green font-bold text-sm underline decoration-brand-green/40 hover:decoration-brand-green underline-offset-4 cursor-pointer"
+                      >
+                        See all {digest.match_count} jobs in this digest
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </GlassCard>
+          ))}
+        </div>
+      )}
+    </AppShell>
+  );
+}
