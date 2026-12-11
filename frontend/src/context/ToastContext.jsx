@@ -48,3 +48,52 @@ export function ToastProvider({ children }) {
               exit={prefersReducedMotion ? undefined : { opacity: 0, x: 40, scale: 0.96 }}
               transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
               className="pointer-events-auto glass-strong rounded-2xl px-4 py-3 shadow-xl overflow-hidden relative"
+              role="status"
+            >
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-theme-primary">
+                {iconMap[t.type] || iconMap.info}
+                <span className="flex-1 leading-snug">{t.message}</span>
+                {t.onUndo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      t.onUndo();
+                      dismissToast(t.id);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-green text-white text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    {t.undoLabel}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => dismissToast(t.id)}
+                  aria-label="Dismiss notification"
+                  className="p-1 rounded-lg text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {/* Progress bar */}
+              {!prefersReducedMotion && (
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ scaleX: 1 }}
+                  animate={{ scaleX: 0 }}
+                  transition={{ duration: t.duration / 1000, ease: 'linear' }}
+                  style={{ originX: 0 }}
+                  className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-brand-green via-brand-gold to-brand-orange"
+                />
+              )}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </ToastContext.Provider>
+  );
+}
+
+export function useToast() {
+  return useContext(ToastContext);
+}
