@@ -54,3 +54,30 @@ async function requireAuth(req, res, next) {
  */
 async function requireAdmin(req, res, next) {
   try {
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    // We must query the database to check if this user has the admin role in UserProfile
+    const { PrismaClient } = require('@prisma/client');
+    const prisma = new PrismaClient();
+
+    const profile = await prisma.userProfile.findUnique({
+      where: { id: req.user.id }
+    });
+
+    if (!profile || profile.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden: Admin access required' });
+    }
+
+    next();
+  } catch (error) {
+    console.error('[Auth] Admin check failed:', error);
+    res.status(500).json({ error: 'Internal Server Error during admin check' });
+  }
+}
+
+module.exports = {
+  requireAuth,
+  requireAdmin
+};
