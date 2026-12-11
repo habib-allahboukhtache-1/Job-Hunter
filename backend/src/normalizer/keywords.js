@@ -1,0 +1,13 @@
+const TECH_KEYWORDS = [
+  'Python',
+  'C++',
+  'C#',
+  'Java',
+  'JavaScript',
+  'TypeScript',
+  'Node.js',
+  'React',
+  'Angular',
+  'Vue',
+  'Svelte',
+  'Ruby',
