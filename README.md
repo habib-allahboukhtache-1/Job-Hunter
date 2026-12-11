@@ -60,3 +60,34 @@ job-hunter/
 │   ├── src/
 │   │   ├── auth/            # Supabase JWT verification middleware
 │   │   ├── collectors/      # Pluggable API, RSS, HackerNews collectors
+│   │   ├── dedup/           # Fuzzy title + company deduplication + tests
+│   │   ├── filters/         # Rule-based filtering engine + tests
+│   │   ├── middleware/      # Rate limiter & error handler
+│   │   ├── normalizer/      # Common Job schema & tech keyword extraction
+│   │   ├── notifications/   # Resend digest sender & HTML template
+│   │   ├── ranking/         # Configurable weighted scoring engine + tests
+│   │   ├── routes/          # REST API endpoints (/jobs, /profile, /filters, /worker)
+│   │   └── scheduler/       # 6h pipeline worker & instant user matcher
+│   ├── scheduler.js         # Standalone node-cron worker entrypoint
+│   └── server.js            # Express API server entrypoint
+├── frontend/
+│   ├── public/              # Favicon, robots.txt, sitemap.xml
+│   ├── src/
+│   │   ├── api/             # Axios client, Supabase SDK, React Query hooks
+│   │   ├── components/      # GlassCard, GlassButton, MatchRing, AppShell, CommandPalette, etc.
+│   │   ├── context/         # AuthContext, ThemeContext, ToastContext
+│   │   ├── hooks/           # usePageMeta SEO hook
+│   │   └── pages/           # Landing, LoginSignup, Dashboard, ProfileSetup, FiltersSettings, etc.
+│   ├── vercel.json          # Security headers, SPA rewrites, asset caching
+│   └── vite.config.js       # Rolldown manualChunks + Gzip/Brotli compression
+└── .env.example             # Environment variable template
+```
+
+---
+
+## Local Development
+
+### 1. Environment Variables
+Copy `.env.example` to `.env.local` at the project root (and configure `frontend/.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`):
+```bash
+cp .env.example .env.local
