@@ -15,15 +15,19 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+          # Strip any accidental surrounding quotes or whitespace from pasted secrets
+          CLEAN_URL=$(printf '%s' "$SUPABASE_URL" | tr -d '"' | tr -d "'" | xargs)
+          CLEAN_KEY=$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '"' | tr -d "'" | xargs)
+
+          if [ -z "$CLEAN_URL" ] || [ -z "$CLEAN_KEY" ]; then
             echo "Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secrets."
             exit 1
           fi
 
           STATUS=$(curl -sS -o /tmp/resp.txt -w "%{http_code}" \
-            "${SUPABASE_URL%/}/rest/v1/Job?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+            "${CLEAN_URL%/}/rest/v1/Job?select=id&limit=1" \
+            -H "apikey: $CLEAN_KEY" \
+            -H "Authorization: Bearer $CLEAN_KEY")
 
           echo "HTTP Status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
