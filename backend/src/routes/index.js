@@ -58,8 +58,11 @@ router.post('/worker/run', (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Respond immediately to prevent timeouts (202 Accepted)
-  res.status(202).json({ message: 'Pipeline execution started in the background.' });
+  // Respond immediately to prevent timeouts (202 Accepted).
+  // Deliberately send an EMPTY body: cron-job.org aborts a job whose response
+  // output exceeds 64 KB ("Failed (output too large)"). All pipeline logs go to
+  // stdout (Render logs), never to the HTTP response.
+  res.status(202).end();
   
   // Run pipeline asynchronously
   runPipeline().catch(err => console.error('[Worker API] Async Pipeline Error:', err));
